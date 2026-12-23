@@ -3,6 +3,7 @@ node_modules
 .local
 .git
 tests
+Pengumpulan
 scripts
 docs/*.md
 *.zip

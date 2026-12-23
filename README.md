@@ -52,6 +52,8 @@ Di terminal kedua jalankan `npm.cmd test` untuk menguji CRUDS, akses lintas akun
 
 Express 5 mengarahkan permintaan ke middleware, routes, controller, dan model Sequelize. PostgreSQL menyimpan tujuh tabel. Lihat [ERD](docs/ERD.md), [diagram use case](docs/USE-CASE.md) dan [panduan deployment](docs/DEPLOYMENT.md).
 
+Untuk pengumpulan tersedia [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx), [gambar ERD](Pengumpulan/ERD.png), dan [gambar use case](Pengumpulan/Use-Case.png).
+
 - Server menetapkan peran **Mahasiswa**. Middleware memeriksa token dan peran akun, lalu setiap operasi menyaring data berdasarkan pemilik mata praktikum.
 - bcrypt menyimpan hash kata sandi. JWT akses berlaku 15 menit secara default. Refresh token berlaku 7 hari dan hanya dapat ditukar sekali. Logout mencabut refresh token aktif. Access token lama berlaku sampai kedaluwarsa.
 - Respons JSON memakai `status`, `message` dan bila relevan `data`. Input yang salah menghasilkan 400, token tidak sah 401, peran dilarang 403, data tidak ditemukan 404, dan email duplikat 409.
