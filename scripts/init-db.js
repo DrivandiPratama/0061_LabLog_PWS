@@ -8,7 +8,7 @@ async function init() {
     // Layanan mengakses tabel lewat koneksi server. Tutup akses langsung Data API.
     if (process.argv.includes("--supabase")) {
       for (const model of Object.values(db.models)) {
-        const table = db.getQueryInterface().quoteTable(model.getTableName());
+        const table = db.getQueryInterface().quoteIdentifier(model.getTableName());
         await db.query('ALTER TABLE ' + table + ' ENABLE ROW LEVEL SECURITY', { transaction });
         await db.query('REVOKE ALL ON TABLE ' + table + ' FROM anon, authenticated', { transaction });
       }
