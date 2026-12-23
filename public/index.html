@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabLog • Asisten praktikum</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="flask" viewBox="0 0 24 24">
+      <path d="M8 3h8m-7 0v6L3.6 18a2 2 0 0 0 1.8 3h13.2a2 2 0 0 0 1.8-3L15 9V3"/>
+      <path d="M6.5 13c4-3 7.5 3 11 0M10 17h.1"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="/" aria-label="Beranda LabLog">
+      <span class="logo"><svg><use href="#flask"/></svg></span>LabLog
+    </a>
+    <nav aria-label="Akun dan dokumentasi">
+      <a href="/api-docs" target="_blank" rel="noopener" class="docs">
+        <svg><use href="#book"/></svg><span>Dokumentasi API</span><svg><use href="#out"/></svg>
+      </a>
+      <span id="account" hidden></span>
+      <button class="primary" type="button" id="auth">Masuk</button>
+    </nav>
+  </header>
+  <main>
+    <section id="welcome" aria-labelledby="greeting">
+      <svg class="mascot" viewBox="0 0 290 176" fill="none" aria-hidden="true">
+        <ellipse cx="145" cy="160" rx="79" ry="7" fill="#d7ece2"/>
+        <g stroke="#195b49" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 113c3 15 7 19 20 20-13 3-17 6-20 20-2-14-6-17-19-20 13-1 17-5 19-20Z" fill="#ffd174" stroke-width="2.6"/>
+          <path d="M211 23c2 13 5 16 17 18-12 3-15 6-17 18-2-12-5-15-17-18 12-2 15-5 17-18Z" fill="#ffd174" stroke-width="2.6"/>
+          <path d="M48 56v14m-7-7h14m181 68v14m-7-7h14" stroke="#6bc3a1" stroke-width="3"/>
+          <path d="m82 28 6 11m-23 2 11 8m-18 8 13 2" stroke="#ffb557"/>
+          <circle cx="107" cy="22" r="6" fill="#9ae6c2" stroke-width="2.6"/>
+          <circle cx="137" cy="10" r="4" fill="#b4f1da" stroke-width="2.2"/>
+          <circle cx="258" cy="92" r="4" fill="#c5dbff" stroke-width="2.2"/>
+          <g transform="rotate(-8 142 103)">
+            <path d="M119 42v27l-38 62c-9 16 2 25 14 25h94c15 0 23-11 14-25l-38-62V42Z" fill="#fff"/>
+            <path d="M91 129 108 99c25 9 37-10 69 0l19 33c6 10 2 17-10 17H98c-12 0-14-9-7-20Z" fill="#74dcb0" stroke="none"/>
+            <path d="M83 137q-3 16 14 16h91q13 1 16-11" stroke="#a1efce" stroke-width="3"/>
+            <rect x="110" y="28" width="64" height="15" rx="7.5" fill="#e3fff5"/>
+            <path d="M165 57h-13m18 19h-14m23 16h-9" stroke-width="3"/>
+            <path d="M128 52v20l-13 21" stroke="#d4f2e9" stroke-width="5"/>
+            <path d="M125 111v6m33-6v6" stroke-width="6" stroke="#113e36"/>
+            <path d="M135 120q6 9 14 0" stroke="#113e36"/>
+            <path d="M111 122h7m47 0h7" stroke="#ffb297" stroke-width="5"/>
+            <path d="M94 110Q65 99 73 79m0 0-7-9m7 9 5-11m-5 11-12 1m137 38q27 8 32-21m0 0-8-8m8 8 1-13m-1 13 10-6"/>
+            <path d="m106 116-9 15m-1 8v1" stroke="#e4fff5" stroke-width="5"/>
+            <circle cx="178" cy="136" r="4" fill="#d4ffeb" stroke="none"/>
+            <circle cx="167" cy="141" r="2" fill="#d4ffeb" stroke="none"/>
+          </g>
+        </g>
+      </svg>
+      <h1 id="greeting">Ada yang bisa kubantu?</h1>
+      <p>Aku asisten LabLog. Tanyakan apa saja seputar data praktikummu.</p>
+      <div class="suggestions">
+        <button data-question="Ringkas praktikum saya">
+          <svg class="icon"><use href="#out"/></svg>
+          <svg class="tile" viewBox="0 0 24 24"><path d="M4 3v16q0 2 2 2h15M9 15V9m5 6V4m5 11v-3"/></svg>
+          Ringkasan
+        </button>
+        <button data-question="Jadwal berikutnya">
+          <svg class="icon"><use href="#out"/></svg>
+          <svg class="tile" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h.1m4 0h.1m4 0h.1"/></svg>
+          Jadwal terdekat
+        </button>
+        <button data-question="Log terbaru">
+          <svg class="icon"><use href="#out"/></svg>
+          <svg class="tile" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h3"/></svg>
+          Log terbaru
+        </button>
+        <button data-question="Alat dan bahan">
+          <svg class="icon"><use href="#out"/></svg>
+          <svg class="tile"><use href="#flask"/></svg>
+          Alat dan bahan
+        </button>
+      </div>
+    </section>
+    <section id="chat" hidden>
+      <div class="toolbar">
+        <strong>Asisten praktikum</strong>
+        <button id="reset" type="button">+ Percakapan baru</button>
+      </div>
+      <div id="messages" role="log" aria-label="Percakapan" aria-live="polite"></div>
+    </section>
+    <footer>
+      <form id="composer">
+        <textarea id="question" rows="1" maxlength="500" aria-label="Pesan" placeholder="Tulis pertanyaanmu di sini…" required></textarea>
+        <button type="submit" class="primary" aria-label="Kirim pesan">
+          <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+      </form>
+      <p id="hint"><button id="join" type="button">Masuk atau daftar</button> untuk mengakses data praktikummu.</p>
+      <p id="guide" hidden>Ketik <button data-question="Bantuan">bantuan</button> untuk melihat contoh pertanyaan.</p>
+    </footer>
+  </main>
+  <dialog aria-labelledby="title">
+    <button type="button" id="close" aria-label="Tutup"><svg><use href="#cross"/></svg></button>
+    <span class="logo"><svg><use href="#flask"/></svg></span>
+    <h2 id="title">Masuk ke LabLog</h2>
+    <form id="credentials">
+      <label hidden>Nama lengkap<input name="nama" maxlength="100" autocomplete="name" required disabled></label>
+      <label>Email<input name="email" type="email" maxlength="100" autocomplete="email" required></label>
+      <label>Kata sandi<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+      <label hidden>Ulangi kata sandi<input name="confirmPassword" type="password" autocomplete="new-password" required disabled></label>
+      <p id="notice" role="alert"></p>
+      <button type="submit" class="primary">Masuk</button>
+      <button type="button" id="switch">Belum punya akun? Daftar</button>
+    </form>
+  </dialog>
+</body>
+</html>
