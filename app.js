@@ -20,10 +20,11 @@ if (origins.length) app.use(cors({ origin: origins }));
 app.use(express.static(ui));
 app.get("/api-docs", (req, res) => res.sendFile(path.join(ui, "swagger.html")));
 app.get("/openapi.json", (req, res) => res.json(spec));
-for (const asset of ["swagger-ui.css", "swagger-ui-bundle.js"]) {
-  const file = require.resolve("swagger-ui-dist/" + asset);
-  app.get("/swagger-assets/" + asset, (req, res) => res.sendFile(file));
-}
+// Rujukan literal membuat kedua aset ikut dalam bundel fungsi Vercel.
+app.get("/swagger-assets/swagger-ui.css", (req, res) =>
+  res.sendFile(require.resolve("swagger-ui-dist/swagger-ui.css")));
+app.get("/swagger-assets/swagger-ui-bundle.js", (req, res) =>
+  res.sendFile(require.resolve("swagger-ui-dist/swagger-ui-bundle.js")));
 
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
