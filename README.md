@@ -1,0 +1,65 @@
+# LabLog • Jurnal praktikum mahasiswa
+
+Proyek akhir Pengembangan Web Service 2026 oleh Drivandi Pratama. LabLog mengembangkan tema dan model data proyek PAM menjadi layanan REST. Mahasiswa bisa menyusun jadwal, mencatat pengamatan, menyiapkan alat, menyimpan tautan dokumentasi, lalu mencari catatan melalui chatbot.
+
+[Chatbot](https://0061-lablog-pws.vercel.app/) · [Swagger UI](https://0061-lablog-pws.vercel.app/api-docs) · [Status database](https://0061-lablog-pws.vercel.app/api/health) · [OpenAPI JSON](https://0061-lablog-pws.vercel.app/openapi.json) · [GitHub](https://github.com/DrivandiPratama/0061_LabLog_PWS)
+
+## Coba tanpa instalasi
+
+1. Buka **Swagger UI** dan pilih **Autentikasi**. Jalankan `POST /api/auth/register` lewat **Try it out** dan **Execute** dengan nama, email unik, kata sandi, serta konfirmasi yang sama. Gunakan data latihan saja saat demo.
+2. Jalankan `POST /api/auth/login` dengan email dan kata sandi tadi. Salin `data.accessToken` ke **Authorize**. Swagger menambahkan awalan Bearer.
+3. Buat mata praktikum, sesi, dan log sesuai urutan di [panduan demo](docs/DEMO.md). Salin ID dari respons untuk membuat data anak. Tambahkan alat pada sesi dan dokumentasi pada log.
+4. Buka **Chatbot** dan masuk dengan akun yang sama. Coba “Ringkas praktikum saya”, “Jadwal berikutnya”, “Log terbaru”, atau “Cari titrasi”. Akun baru masih kosong sampai data dibuat melalui API.
+
+## Fitur dan endpoint
+
+Setiap jalur dasar di tabel mendukung POST dan GET. Tambahkan `/{id}` untuk GET detail, PUT sebagian kolom, atau DELETE. Pencarian dengan `/search?q=kata` atau `?q=kata` mencocokkan teks tanpa membedakan huruf besar dan kecil. Semua endpoint ini memerlukan header `Authorization: Bearer <accessToken>`.
+
+| Fitur | Jalur dasar | Data induk ketika dibuat |
+| --- | --- | --- |
+| Mata praktikum | `/api/mata-praktikum` | Pengguna dari JWT |
+| Sesi praktikum | `/api/sesi-praktikum` | `id_mata_praktikum` |
+| Log kegiatan | `/api/log-praktikum` | `id_sesi` |
+| Alat dan bahan | `/api/alat-bahan` | `id_sesi` |
+| Dokumentasi | `/api/dokumentasi` | `id_log` |
+
+Dokumentasi menyimpan judul, nama berkas, dan tautan HTTP atau HTTPS. Berkas tetap disimpan di layanan asal. Penghapusan induk ikut menghapus data anak. ID pengguna dan ID induk tidak bisa diubah lewat PUT.
+
+| Keperluan | Metode dan jalur | Data |
+| --- | --- | --- |
+| Daftar | `POST /api/auth/register` | `nama`, `email`, `password`, `confirmPassword` |
+| Masuk | `POST /api/auth/login` | `email`, `password` |
+| Perbarui sesi atau keluar | `POST /api/auth/refresh`, `POST /api/auth/logout` | `refreshToken` |
+| Profil | `GET /api/auth/profile`, `PUT /api/auth/profile` | Bearer, PUT menerima `nama` |
+| Chatbot | `POST /api/chatbot` | Bearer dan `{"message":"Log terbaru"}` |
+
+Chatbot menggunakan aturan bahasa Indonesia dan kueri data milik akun aktif. Chatbot tidak mengirim catatan ke layanan AI eksternal. Jadwal memakai WIB. Hasil pencarian dibatasi tiga catatan per kategori. Halaman chat menyimpan token hanya di memori sehingga memuat ulang halaman meminta login lagi.
+
+## Jalankan di Windows
+
+Gunakan Node.js 22 atau lebih baru serta PostgreSQL dengan alat server `initdb` dan `pg_ctl`. Dari folder proyek jalankan perintah berikut di PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run local
+```
+
+Buka [chatbot lokal](http://127.0.0.1:3000) atau [Swagger lokal](http://127.0.0.1:3000/api-docs). Skrip membuat `.env` berisi rahasia acak jika belum ada, menyiapkan PostgreSQL terpisah di `.local/postgres` pada port 55461, lalu membuat tabel yang belum ada. Bila lokasi instalasi PostgreSQL berbeda, isi variabel `PG_BIN` dengan direktori bin. Simpan `.env` bersama database lokal karena kata sandinya dibuat sekali.
+
+Di terminal kedua jalankan `npm.cmd test` untuk menguji CRUDS, akses lintas akun, chatbot, skema Swagger, dan penukaran token serentak. Tes integrasi hanya berjalan pada cluster lokal tersebut. Tekan Ctrl+C untuk menutup API. Hentikan PostgreSQL demo dengan `npm.cmd run local:stop`.
+
+## Arsitektur
+
+Express 5 mengarahkan permintaan ke middleware, routes, controller, dan model Sequelize. PostgreSQL menyimpan tujuh tabel. Lihat [ERD](docs/ERD.md), [diagram use case](docs/USE-CASE.md) dan [panduan deployment](docs/DEPLOYMENT.md).
+
+- Server menetapkan peran **Mahasiswa**. Middleware memeriksa token dan peran akun, lalu setiap operasi menyaring data berdasarkan pemilik mata praktikum.
+- bcrypt menyimpan hash kata sandi. JWT akses berlaku 15 menit secara default. Refresh token berlaku 7 hari dan hanya dapat ditukar sekali. Logout mencabut refresh token aktif. Access token lama berlaku sampai kedaluwarsa.
+- Respons JSON memakai `status`, `message` dan bila relevan `data`. Input yang salah menghasilkan 400, token tidak sah 401, peran dilarang 403, data tidak ditemukan 404, dan email duplikat 409.
+
+## Progres mingguan
+
+| Minggu | Hasil yang dapat diperiksa |
+| --- | --- |
+| 21–27 Desember 2026, dikerjakan 23 Desember | Adaptasi LabLog PAM, 5 fitur CRUDS, rotasi JWT, chatbot, diagram, Swagger dengan 42 operasi, 12 tes lokal lulus, dan demo Vercel terhubung ke Supabase. Registrasi hingga logout telah dicoba pada URL publik. |
+
+Perbarui tabel saat ada perubahan pada minggu berikutnya. Catat tanggal, hasil pengujian, dan perubahan yang benar-benar dilakukan.
