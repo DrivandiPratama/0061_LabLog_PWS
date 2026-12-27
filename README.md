@@ -86,5 +86,6 @@ Untuk pengumpulan tersedia [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx
 | --- | --- |
 | 21–27 Desember 2026, dikerjakan 23 Desember | Adaptasi LabLog PAM, 5 fitur CRUDS, rotasi JWT, chatbot, diagram, Swagger dengan 42 operasi, 12 tes lokal lulus, dan demo Vercel terhubung ke Supabase. Registrasi hingga logout telah dicoba pada URL publik. |
 | 21–27 Desember 2026, progres 2 pada 27 Desember | Menambahkan mode Tanya AI melalui Groq di samping mode Data saya. Memperbarui skema Swagger, membatasi permintaan AI dan menguji pemisahan data. Semua 16 tes lokal lulus. Groq berhasil menjawab pertanyaan uji tentang variabel bebas. |
+| 21–27 Desember 2026, **Progres 3** pada 27 Desember | Mengubah tampilan chatbot menjadi [ruang chat responsif](https://github.com/DrivandiPratama/0061_LabLog_PWS/commit/a5fe4f13408b38ddf2d4b759c0a59d3066893e88) dengan indikator mengetik, waktu kirim, emoji, dan tanda pesan terkirim. Menambahkan [validasi topik di backend](https://github.com/DrivandiPratama/0061_LabLog_PWS/commit/c0ee99b56352e2d3182a55fc1ae7f30277db2532) agar Tanya AI hanya membahas LabLog dan praktikum. Permintaan jadwal atau jurnal pribadi diarahkan ke Data saya. Semua 19 tes lokal lulus. |
 
 Perbarui tabel saat ada perubahan pada minggu berikutnya. Catat tanggal, hasil pengujian, dan perubahan yang benar-benar dilakukan.
