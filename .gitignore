@@ -9,4 +9,6 @@ coverage/
 *.pem
 *.key
 *.zip
+~$*.docx
+Pengumpulan/Tautan.txt
 .DS_Store

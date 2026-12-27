@@ -70,11 +70,20 @@ Buka [chatbot lokal](http://127.0.0.1:3000) atau [Swagger lokal](http://127.0.0.
 
 Di terminal kedua jalankan `npm.cmd test` untuk menguji CRUDS, akses lintas akun, chatbot, skema Swagger, dan penukaran token serentak. Tes integrasi hanya berjalan pada cluster lokal tersebut. Tekan Ctrl+C untuk menutup API. Hentikan PostgreSQL demo dengan `npm.cmd run local:stop`.
 
+Buka folder `LabLog_PWS` langsung di VS Code. Pengaturan [Explorer](.vscode/settings.json) menyembunyikan folder database lokal (`.local`), konfigurasi proyek Vercel (`.vercel`), dan dependensi (`node_modules`). Ketiganya tetap berada di lokasi yang digunakan aplikasi dan alat pengembangan.
+
 ## Arsitektur
 
 Express 5 mengarahkan permintaan ke middleware, routes, controller, dan model Sequelize. PostgreSQL menyimpan tujuh tabel. Lihat [ERD](docs/ERD.md), [diagram use case](docs/USE-CASE.md) dan [panduan deployment](docs/DEPLOYMENT.md).
 
-Untuk pengumpulan tersedia [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx), [gambar ERD](Pengumpulan/ERD.png), dan [gambar use case](Pengumpulan/Use-Case.png).
+Kedua diagram dibuat dengan PlantUML. Unduh [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx) atau buka gambar dan sumbernya di bawah ini.
+
+| ERD | Use case |
+| :---: | :---: |
+| [![Tujuh tabel PostgreSQL LabLog](Pengumpulan/ERD.png)](Pengumpulan/ERD.png) | [![Pengunjung, mahasiswa dan Groq AI](Pengumpulan/Use-Case.png)](Pengumpulan/Use-Case.png) |
+| [Sumber ERD.puml](docs/ERD.puml) | [Sumber Use-Case.puml](docs/Use-Case.puml) |
+
+Untuk membuat ulang gambar dengan PlantUML, jalankan `plantuml -charset UTF-8 -tpng -o ../Pengumpulan docs/ERD.puml docs/Use-Case.puml` dari folder proyek.
 
 - Server menetapkan peran **Mahasiswa**. Middleware memeriksa token dan peran akun, lalu setiap operasi menyaring data berdasarkan pemilik mata praktikum.
 - bcrypt menyimpan hash kata sandi. JWT akses berlaku 15 menit secara default. Refresh token berlaku 7 hari dan hanya dapat ditukar sekali. Logout mencabut refresh token aktif. Access token lama berlaku sampai kedaluwarsa.
@@ -84,8 +93,28 @@ Untuk pengumpulan tersedia [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx
 
 | Minggu | Hasil yang dapat diperiksa |
 | --- | --- |
-| 21–27 Desember 2026, dikerjakan 23 Desember | Adaptasi LabLog PAM, 5 fitur CRUDS, rotasi JWT, chatbot, diagram, Swagger dengan 42 operasi, 12 tes lokal lulus, dan demo Vercel terhubung ke Supabase. Registrasi hingga logout telah dicoba pada URL publik. |
-| 21–27 Desember 2026, progres 2 pada 27 Desember | Menambahkan mode Tanya AI melalui Groq di samping mode Data saya. Memperbarui skema Swagger, membatasi permintaan AI dan menguji pemisahan data. Semua 16 tes lokal lulus. Groq berhasil menjawab pertanyaan uji tentang variabel bebas. |
+| 21–27 Desember 2026, **Progres 1** pada 23 Desember | Adaptasi LabLog PAM, 5 fitur CRUDS, rotasi JWT, chatbot, diagram, Swagger dengan 42 operasi, 12 tes lokal lulus, dan demo Vercel terhubung ke Supabase. Registrasi hingga logout telah dicoba pada URL publik. |
+| 21–27 Desember 2026, **Progres 2** pada 27 Desember | Menambahkan mode Tanya AI melalui Groq di samping mode Data saya. Memperbarui skema Swagger, membatasi permintaan AI dan menguji pemisahan data. Semua 16 tes lokal lulus. Groq berhasil menjawab pertanyaan uji tentang variabel bebas. |
 | 21–27 Desember 2026, **Progres 3** pada 27 Desember | Mengubah tampilan chatbot menjadi [ruang chat responsif](https://github.com/DrivandiPratama/0061_LabLog_PWS/commit/a5fe4f13408b38ddf2d4b759c0a59d3066893e88) dengan indikator mengetik, waktu kirim, emoji, dan tanda pesan terkirim. Menambahkan [validasi topik di backend](https://github.com/DrivandiPratama/0061_LabLog_PWS/commit/c0ee99b56352e2d3182a55fc1ae7f30277db2532) agar Tanya AI hanya membahas LabLog dan praktikum. Permintaan jadwal atau jurnal pribadi diarahkan ke Data saya. Semua 19 tes lokal lulus. |
 
-Perbarui tabel saat ada perubahan pada minggu berikutnya. Catat tanggal, hasil pengujian, dan perubahan yang benar-benar dilakukan.
+### Tangkapan layar perkembangan LabLog
+
+Tangkapan layar dibuat ulang dari tampilan di tiap commit menggunakan server lokal dan akun contoh. Klik gambar untuk melihat ukuran penuh.
+
+#### Progres 1 — Asisten jurnal praktikum
+
+[Pada versi pertama](https://github.com/DrivandiPratama/0061_LabLog_PWS/tree/b30ccb9), mahasiswa dapat memilih ringkasan, jadwal terdekat, log terbaru, atau daftar alat dan bahan.
+
+[![Halaman awal LabLog dengan empat pilihan untuk melihat jurnal](docs/progres/progres-1.jpg)](docs/progres/progres-1.jpg)
+
+#### Progres 2 — Integrasi Groq
+
+[Versi kedua](https://github.com/DrivandiPratama/0061_LabLog_PWS/tree/71751b6) memisahkan **Data saya** dan **Tanya AI**. Pada contoh ini, Groq menjelaskan perbedaan variabel bebas dan variabel terikat.
+
+[<img src="docs/progres/progres-2.jpg" alt="Groq menjawab pertanyaan variabel bebas dan variabel terikat" width="590">](docs/progres/progres-2.jpg)
+
+#### Progres 3 — Ruang chat dan validasi topik
+
+[Versi ketiga](https://github.com/DrivandiPratama/0061_LabLog_PWS/tree/c0ee99b) menampilkan percakapan dalam gelembung pesan. LabLog menjawab pertanyaan tentang hipotesis dan menolak permintaan rekomendasi film.
+
+[![Percakapan yang memperlihatkan jawaban materi dan penolakan topik di luar praktikum](docs/progres/progres-3.jpg)](docs/progres/progres-3.jpg)

@@ -6,6 +6,9 @@ tests
 Pengumpulan
 scripts
 docs/*.md
+docs/*.puml
+docs/progres
+.vscode
 *.zip
 *.pem
 *.key

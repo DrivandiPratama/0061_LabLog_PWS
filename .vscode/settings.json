@@ -1,0 +1,12 @@
+{
+  "files.exclude": {
+    "**/.local": true,
+    "**/.vercel": true,
+    "**/node_modules": true,
+    "**/coverage": true,
+    "**/.vscode": true,
+    "**/*.log": true,
+    "**/~$*.docx": true,
+    "**/0061_LabLog_PWS*.zip": true
+  }
+}
