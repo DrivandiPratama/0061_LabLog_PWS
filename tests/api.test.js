@@ -129,6 +129,23 @@ test("CRUDS, relasi induk, isolasi dua akun, chatbot dan CASCADE", async t => {
   for (const [route] of records) assert.deepEqual(await api("GET", route, 200, undefined, a.accessToken), []);
 });
 
+test("Mode AI wajib login, input dibatasi, mode data tetap berjalan tanpa kunci AI", async () => {
+  const key = process.env.GROQ_API_KEY;
+  const body = { message: "Apa itu hipotesis?", mode: "groq" };
+  try {
+    process.env.GROQ_API_KEY = "";
+    await api("POST", "chatbot", 401, body);
+    await api("POST", "chatbot", 400, { ...body, mode: "lain" }, a.accessToken);
+    await api("POST", "chatbot", 400, { ...body, id_user: b.id_user }, a.accessToken);
+    await api("POST", "chatbot", 503, body, a.accessToken);
+    const result = await api("POST", "chatbot", 200, { message: "Ringkasan", mode: "lablog" }, a.accessToken);
+    assert.equal(result.intent, "ringkasan");
+  } finally {
+    if (key === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = key;
+  }
+});
+
 test("Hanya satu refresh serentak berhasil dan logout mencabut token baru", async () => {
   const body = { refreshToken: a.refreshToken };
   const refresh = () => fetch(base + "/api/auth/refresh", {

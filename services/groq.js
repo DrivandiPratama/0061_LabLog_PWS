@@ -1,0 +1,61 @@
+const endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+const instruction = [
+  'Kamu asisten belajar LabLog untuk mahasiswa. Jawab dalam bahasa Indonesia yang ringkas,',
+  'akurat, tanpa format Markdown, maksimal 120 kata. Fokus pada konsep dan penulisan laporan praktikum.',
+  'Kamu tidak memiliki akses ke data akun, jurnal, atau percakapan sebelumnya.',
+  'Jika ditanya tentang catatan pribadi atau jadwal, arahkan pengguna ke mode Data saya.',
+  'Jangan mengarang hasil pengamatan atau mengaku sudah menyimpan data.'
+].join(' ');
+
+// Batas ini berlaku untuk satu proses. Batas akun Groq tetap berlaku lintas proses.
+function createLimiter() {
+  const recent = [];
+  return (userId, now = Date.now()) => {
+    while (recent.length && recent[0].time <= now - 60000) recent.shift();
+    if (recent.length >= 30 || recent.filter(entry => entry.id === userId).length >= 5) return false;
+    recent.push({ id: userId, time: now });
+    return true;
+  };
+}
+
+const allow = createLimiter();
+const busy = 'Batas permintaan AI tercapai. Coba lagi dalam satu menit atau gunakan Data saya.';
+const unavailable = 'Groq belum bisa menjawab. Coba lagi nanti atau gunakan Data saya.';
+const fail = (status, message) => Object.assign(new Error(message), { status });
+
+async function askGroq(message, userId, request = fetch) {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) throw fail(503, 'Groq belum dikonfigurasi. Mode Data saya tetap bisa digunakan.');
+  if (!allow(userId)) throw fail(429, busy);
+
+  // Hanya instruksi tetap dan pesan saat ini. Jangan sertakan jurnal, identitas, atau JWT.
+  let response;
+  try {
+    response = await request(endpoint, {
+      method: 'POST',
+      redirect: 'error',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(12000),
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        messages: [{ role: 'system', content: instruction }, { role: 'user', content: message }],
+        max_completion_tokens: 640,
+        reasoning_effort: 'low',
+        include_reasoning: false
+      })
+    });
+  } catch {
+    throw fail(503, unavailable);
+  }
+  if (response.status === 429) throw fail(429, busy);
+  if (!response.ok) {
+    console.warn('Groq HTTP', response.status);
+    throw fail(503, unavailable);
+  }
+  const result = await response.json().catch(() => null);
+  const reply = result?.choices?.[0]?.message?.content;
+  if (typeof reply !== 'string' || !reply.trim()) throw fail(503, unavailable);
+  return { reply: reply.trim(), intent: 'groq' };
+}
+
+module.exports = { askGroq, createLimiter };

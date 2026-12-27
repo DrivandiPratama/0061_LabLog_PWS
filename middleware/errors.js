@@ -10,7 +10,7 @@ module.exports = (err, req, res, next) => {
   if (err instanceof UniqueConstraintError) return fail(409, "Data sudah terdaftar.");
   if (err instanceof ForeignKeyConstraintError) return fail(404, "Data induk tidak ditemukan.");
   if (err instanceof ConnectionError) return fail(503, "Database belum tersedia.");
-  if ([400, 401, 403, 404].includes(err.status)) return fail(err.status, err.message);
+  if ([400, 401, 403, 404, 429, 503].includes(err.status)) return fail(err.status, err.message);
   console.error("Kesalahan server", err.name, err.original?.code || "");
   return fail(500, "Terjadi kesalahan pada server.");
 };
