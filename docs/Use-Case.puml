@@ -1,0 +1,63 @@
+@startuml Use-Case
+left to right direction
+skinparam dpi 190
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #153345
+skinparam defaultFontSize 16
+skinparam ArrowColor #346474
+skinparam ArrowFontSize 13
+skinparam nodesep 15
+skinparam ranksep 48
+skinparam actorBorderColor #145D5D
+skinparam actorFontStyle bold
+skinparam rectangleBorderColor #40777A
+skinparam rectangleFontStyle bold
+skinparam rectangleFontSize 19
+skinparam usecase {
+  BackgroundColor #E3F7F0
+  BorderColor #368677
+  FontSize 16
+}
+actor Pengunjung as Guest
+actor Mahasiswa as Student
+rectangle "LabLog Web Service" {
+  usecase "Daftar akun" as Register #E5F0FF
+  usecase "Masuk" as Login #E5F0FF
+  usecase "Lihat profil dan ubah nama" as Profile #E5F0FF
+  usecase "Perbarui sesi login" as Refresh #E5F0FF
+  usecase "Keluar" as Logout #E5F0FF
+  usecase "Kelola mata praktikum" as Course
+  usecase "Kelola sesi praktikum" as Session
+  usecase "Kelola log kegiatan" as Log
+  usecase "Kelola alat dan bahan" as Tools
+  usecase "Kelola tautan dokumentasi" as Files
+  usecase "Cari dan ringkas jurnal\nmelalui Data saya" as Data #FFF2CF
+  usecase "Tanya AI tentang LabLog\ndan praktikum" as Ask #FFF2CF
+  usecase "Periksa akses\nmahasiswa" as Auth #F1F6F9
+  usecase "Validasi topik\npertanyaan" as Scope #FFF2CF
+}
+actor "Groq AI" as Groq
+Guest -- Register
+Guest -- Login
+Student -- Profile
+Student -- Refresh
+Student -- Logout
+Student -- Course
+Student -- Session
+Student -- Log
+Student -- Tools
+Student -- Files
+Student -- Data
+Student -- Ask
+Profile ..> Auth : <<include>>
+Course ..> Auth : <<include>>
+Session ..> Auth : <<include>>
+Log ..> Auth : <<include>>
+Tools ..> Auth : <<include>>
+Files ..> Auth : <<include>>
+Data ..> Auth : <<include>>
+Ask ..> Auth : <<include>>
+Ask ..> Scope : <<include>>
+Ask -- Groq
+@enduml

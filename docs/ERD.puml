@@ -1,0 +1,97 @@
+@startuml ERD
+hide circle
+hide methods
+hide stereotypes
+skinparam dpi 190
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #153345
+skinparam defaultFontSize 16
+skinparam ArrowColor #346474
+skinparam ArrowFontSize 13
+skinparam ArrowThickness 1.6
+skinparam nodesep 56
+skinparam ranksep 40
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FAFDFD
+  BorderColor #43867D
+  HeaderBackgroundColor #CFF3E7
+  HeaderBackgroundColor<<account>> #DCEAFB
+  BorderColor<<account>> #5886B1
+  FontStyle bold
+  FontSize 17
+  AttributeFontSize 15
+}
+entity Users <<account>> {
+  **PK**  id_user : int
+  --
+  nama : varchar(100)
+  **UK**  email : varchar(100)
+  password : varchar(255)
+  role : varchar(30)
+  created_at : timestamptz
+}
+entity MataPraktikum {
+  **PK**  id_mata_praktikum : int
+  **FK**  id_user : int
+  --
+  nama_mata_praktikum : varchar(100)
+  deskripsi : text
+}
+entity SesiPraktikum {
+  **PK**  id_sesi : int
+  **FK**  id_mata_praktikum : int
+  --
+  judul_sesi : varchar(150)
+  tanggal : date
+  pertemuan : int
+  deskripsi : text
+}
+entity LogPraktikum {
+  **PK**  id_log : int
+  **FK**  id_sesi : int
+  --
+  judul_kegiatan : varchar(150)
+  tujuan : text
+  langkah_kerja : text
+  hasil_pengamatan : text
+  kesimpulan : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity AlatBahan {
+  **PK**  id_alat_bahan : int
+  **FK**  id_sesi : int
+  --
+  nama : varchar(150)
+  jenis : varchar(50)
+  jumlah : int
+  keterangan : text
+}
+entity Dokumentasi {
+  **PK**  id_dokumentasi : int
+  **FK**  id_log : int
+  --
+  judul : varchar(150)
+  nama_file : varchar(255)
+  lokasi_file : text
+  tanggal_upload : timestamptz
+}
+entity RefreshTokens <<account>> {
+  **PK**  id_refresh_token : int
+  **FK**  id_user : int
+  --
+  **UK**  token_hash : varchar(255)
+  expires_at : timestamptz
+  revoked_at : timestamptz
+  createdAt : timestamptz
+  updatedAt : timestamptz
+}
+Users ||-right-o{ RefreshTokens
+Users ||-down-o{ MataPraktikum
+MataPraktikum ||-down-o{ SesiPraktikum
+SesiPraktikum ||-right-o{ AlatBahan
+SesiPraktikum ||-down-o{ LogPraktikum
+LogPraktikum ||-right-o{ Dokumentasi
+@enduml
