@@ -2,114 +2,90 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LabLog • Asisten praktikum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#075e54">
+  <title>LabLog • Chat praktikum</title>
   <link rel="stylesheet" href="/chat.css">
   <script src="/chat.js" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="flask" viewBox="0 0 24 24">
-      <path d="M8 3h8m-7 0v6L3.6 18a2 2 0 0 0 1.8 3h13.2a2 2 0 0 0 1.8-3L15 9V3"/>
-      <path d="M6.5 13c4-3 7.5 3 11 0M10 17h.1"/>
+    <symbol id="avatar" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="24" fill="#c3f4df"/>
+      <g transform="rotate(-10 24 24)" stroke="#0b594e" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M19 11v9L10 34q-2 4 3 4h22q5 0 3-4l-9-14v-9Z" fill="white"/>
+        <path d="M15.5 27q4-3 9-1t7.8.5l4.8 8q1 2-2 2H13q-2.8 0-1.6-2Z" fill="#5ed5ac" stroke="none"/>
+        <rect x="17" y="8" width="14" height="4" rx="2" fill="white"/>
+        <path d="M19.5 28.5v1m9-1v1m-6 2q1.5 2 3 0" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </g>
+      <path d="m36 10 1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#ffd564" stroke="#0b594e" stroke-width="1.1"/>
     </symbol>
-    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
-    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="login" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M3 12h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="journal" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h3"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h.1m4 0h.1m4 0h.1"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8M9 3v7L4 18q-1 3 2 3h12q3 0 2-3l-5-8V3M7 14q3-2 5 0t5 0"/></symbol>
+    <symbol id="stats" viewBox="0 0 24 24"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V8"/></symbol>
+    <symbol id="checks" viewBox="0 0 24 24"><path d="m1 12 5 5L17 6m-7 9 2 2L23 6"/></symbol>
   </svg>
   <header>
-    <a class="brand" href="/" aria-label="Beranda LabLog">
-      <span class="logo"><svg><use href="#flask"/></svg></span>LabLog
-    </a>
-    <nav aria-label="Akun dan dokumentasi">
-      <a href="/api-docs" target="_blank" rel="noopener" class="docs">
-        <svg><use href="#book"/></svg><span>Dokumentasi API</span><svg><use href="#out"/></svg>
-      </a>
-      <span id="account" hidden></span>
-      <button class="primary" type="button" id="auth">Masuk</button>
-    </nav>
+    <div class="bar">
+      <svg class="avatar" aria-hidden="true"><use href="#avatar"/></svg>
+      <div class="identity">
+        <h1>LabLog</h1>
+        <p id="status">Asisten praktikum</p>
+      </div>
+      <button id="auth" type="button"><svg><use href="#login"/></svg><span>Masuk</span></button>
+      <button type="button" class="icon" id="more" aria-label="Menu chat" aria-controls="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.6"/></svg>
+      </button>
+      <div id="menu" hidden>
+        <p id="account" hidden></p>
+        <button type="button" id="reset"><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 11h8m-4-4v8"/></svg>Chat baru</button>
+        <a href="/api-docs" target="_blank" rel="noopener"><svg><use href="#journal"/></svg>Dokumentasi API</a>
+      </div>
+    </div>
   </header>
-  <main>
-    <section id="welcome" aria-labelledby="greeting">
-      <svg class="mascot" viewBox="0 0 290 176" fill="none" aria-hidden="true">
-        <ellipse cx="145" cy="160" rx="79" ry="7" fill="#d7ece2"/>
-        <g stroke="#195b49" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M60 113c3 15 7 19 20 20-13 3-17 6-20 20-2-14-6-17-19-20 13-1 17-5 19-20Z" fill="#ffd174" stroke-width="2.6"/>
-          <path d="M211 23c2 13 5 16 17 18-12 3-15 6-17 18-2-12-5-15-17-18 12-2 15-5 17-18Z" fill="#ffd174" stroke-width="2.6"/>
-          <path d="M48 56v14m-7-7h14m181 68v14m-7-7h14" stroke="#6bc3a1" stroke-width="3"/>
-          <path d="m82 28 6 11m-23 2 11 8m-18 8 13 2" stroke="#ffb557"/>
-          <circle cx="107" cy="22" r="6" fill="#9ae6c2" stroke-width="2.6"/>
-          <circle cx="137" cy="10" r="4" fill="#b4f1da" stroke-width="2.2"/>
-          <circle cx="258" cy="92" r="4" fill="#c5dbff" stroke-width="2.2"/>
-          <g transform="rotate(-8 142 103)">
-            <path d="M119 42v27l-38 62c-9 16 2 25 14 25h94c15 0 23-11 14-25l-38-62V42Z" fill="#fff"/>
-            <path d="M91 129 108 99c25 9 37-10 69 0l19 33c6 10 2 17-10 17H98c-12 0-14-9-7-20Z" fill="#74dcb0" stroke="none"/>
-            <path d="M83 137q-3 16 14 16h91q13 1 16-11" stroke="#a1efce" stroke-width="3"/>
-            <rect x="110" y="28" width="64" height="15" rx="7.5" fill="#e3fff5"/>
-            <path d="M165 57h-13m18 19h-14m23 16h-9" stroke-width="3"/>
-            <path d="M128 52v20l-13 21" stroke="#d4f2e9" stroke-width="5"/>
-            <path d="M125 111v6m33-6v6" stroke-width="6" stroke="#113e36"/>
-            <path d="M135 120q6 9 14 0" stroke="#113e36"/>
-            <path d="M111 122h7m47 0h7" stroke="#ffb297" stroke-width="5"/>
-            <path d="M94 110Q65 99 73 79m0 0-7-9m7 9 5-11m-5 11-12 1m137 38q27 8 32-21m0 0-8-8m8 8 1-13m-1 13 10-6"/>
-            <path d="m106 116-9 15m-1 8v1" stroke="#e4fff5" stroke-width="5"/>
-            <circle cx="178" cy="136" r="4" fill="#d4ffeb" stroke="none"/>
-            <circle cx="167" cy="141" r="2" fill="#d4ffeb" stroke="none"/>
-          </g>
-        </g>
-      </svg>
-      <h1 id="greeting">Ada yang bisa kubantu?</h1>
-      <p id="intro">Lihat catatan praktikum atau pilih Tanya AI untuk membahas materi.</p>
-      <div class="suggestions">
-        <button data-question="Ringkas praktikum saya">
-          <svg class="icon"><use href="#out"/></svg>
-          <svg class="tile" viewBox="0 0 24 24"><path d="M4 3v16q0 2 2 2h15M9 15V9m5 6V4m5 11v-3"/></svg>
-          Ringkasan
-        </button>
-        <button data-question="Jadwal berikutnya">
-          <svg class="icon"><use href="#out"/></svg>
-          <svg class="tile" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h.1m4 0h.1m4 0h.1"/></svg>
-          Jadwal terdekat
-        </button>
-        <button data-question="Log terbaru">
-          <svg class="icon"><use href="#out"/></svg>
-          <svg class="tile" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h3"/></svg>
-          Log terbaru
-        </button>
-        <button data-question="Alat dan bahan">
-          <svg class="icon"><use href="#out"/></svg>
-          <svg class="tile"><use href="#flask"/></svg>
-          Alat dan bahan
-        </button>
-      </div>
-    </section>
-    <section id="chat" hidden>
-      <div class="toolbar">
-        <strong>Asisten praktikum</strong>
-        <button id="reset" type="button">+ Percakapan baru</button>
-      </div>
+  <main id="thread" aria-label="Chat dengan LabLog">
+    <div class="history">
+      <div class="date">Hari ini</div>
+      <section class="incoming welcome" aria-label="Sapaan LabLog">
+        <strong id="hello">Hai, aku LabLog! 👋</strong>
+        <p id="intro"></p>
+        <time id="start"></time>
+      </section>
+      <div id="suggestions" aria-label="Balasan cepat" role="group"></div>
       <div id="messages" role="log" aria-label="Percakapan" aria-live="polite"></div>
-    </section>
-    <footer>
+    </div>
+  </main>
+  <footer>
+    <div class="dock">
       <div class="modes" role="group" aria-label="Pilih sumber jawaban">
-        <button type="button" data-mode="lablog" aria-pressed="true">Data saya</button>
-        <button type="button" data-mode="groq" aria-pressed="false">Tanya AI</button>
+        <button data-mode="lablog" aria-pressed="true"><svg><use href="#journal"/></svg>Data saya</button>
+        <button data-mode="groq" aria-pressed="false"><svg><use href="#spark"/></svg>Tanya AI</button>
       </div>
-      <p id="privacy" hidden>Hanya pesan ini yang dikirim ke Groq. Hindari data pribadi dan periksa kembali jawaban AI.</p>
+      <p id="privacy" hidden>Hanya pesan ini yang dikirim ke Groq. Hindari data pribadi.</p>
       <form id="composer">
-        <textarea id="question" rows="1" maxlength="500" aria-label="Pesan" placeholder="Tulis pertanyaanmu di sini…" required></textarea>
-        <button type="submit" class="primary" aria-label="Kirim pesan">
-          <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        <div class="entry">
+          <button type="button" class="icon" id="smile" aria-label="Pilih emoji" aria-controls="emoji" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M8 14q4 5 8 0"/><path d="M9 9h.01M15 9h.01" stroke-width="2.6"/></svg>
+          </button>
+          <div id="emoji" role="group" aria-label="Emoji" hidden></div>
+          <textarea id="question" rows="1" maxlength="500" autocomplete="off" aria-label="Pesan" placeholder="Ketik pesan" required></textarea>
+          <span id="count" hidden></span>
+        </div>
+        <button type="submit" class="icon" id="send" aria-label="Kirim pesan">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 3a1 1 0 0 1 1.4-.9l19 9a1 1 0 0 1 0 1.8l-19 9A1 1 0 0 1 2 21l1.4-7 11-2-11-2Z"/></svg>
         </button>
       </form>
-      <p id="hint"><button id="join" type="button">Masuk atau daftar</button> untuk mengakses data praktikummu.</p>
-      <p id="guide" hidden>Ketik <button data-question="Bantuan">bantuan</button> untuk melihat contoh pertanyaan.</p>
-    </footer>
-  </main>
+    </div>
+  </footer>
   <dialog aria-labelledby="title">
-    <button type="button" id="close" aria-label="Tutup"><svg><use href="#cross"/></svg></button>
-    <span class="logo"><svg><use href="#flask"/></svg></span>
+    <button type="button" class="icon" id="close" aria-label="Tutup"><svg><use href="#close-icon"/></svg></button>
+    <svg class="avatar" aria-hidden="true"><use href="#avatar"/></svg>
     <h2 id="title">Masuk ke LabLog</h2>
+    <p id="subheading">Masuk untuk mulai mengobrol.</p>
     <form id="credentials">
       <label hidden>Nama lengkap<input name="nama" maxlength="100" autocomplete="name" required disabled></label>
       <label>Email<input name="email" type="email" maxlength="100" autocomplete="email" required></label>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 356" fill="none" stroke="#837b60" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="star" d="M0-8Q1-1 7 0 1 1 0 8-1 1-7 0-1-1 0-8Z"/>
+    <g id="atom">
+      <ellipse rx="23" ry="8"/>
+      <ellipse rx="23" ry="8" transform="rotate(60)"/>
+      <ellipse rx="23" ry="8" transform="rotate(-60)"/>
+      <circle r="2.4"/>
+    </g>
+    <g id="tube">
+      <rect x="-8" y="-18" width="16" height="4" rx="2"/>
+      <path d="M-6-14v26a6 6 0 0 0 12 0v-26M-6 1q3-3 6 0t6 0M-6-8h4m-4 4h2"/>
+      <circle cx="-2" cy="7" r="1.3"/>
+      <circle cx="2" cy="12" r="1"/>
+    </g>
+    <g id="book">
+      <path d="M0-11q-9-4-18-1v24q9-3 18 1 9-4 18-1v-24q-9-3-18 1v24M-14-7q6-1 10 1M-14-2q6-1 10 1M-14 3q6-1 10 1M5-7h8M5-2h6M5 3h8"/>
+    </g>
+    <g id="pencil"><path d="M-4 11v-26q4-4 8 0v26l-4 8-4-8h8m-8-21h8M0-10v21"/></g>
+    <g id="orbit">
+      <circle r="13"/>
+      <path d="M-12-3C-40-3-17 10 12 3Q32-1 12-3M-7-6l3-2"/>
+    </g>
+    <g id="molecule">
+      <circle r="5"/><circle cx="-13" cy="11" r="4"/><circle cx="15" cy="9" r="4"/><circle cx="-2" cy="-16" r="4"/>
+      <path d="m-4 3-6 5M4 3l8 4M-1-5v-7"/>
+    </g>
+    <g id="bubbles"><circle r="2"/><circle r="3.5" cx="8" cy="-8"/></g>
+  </defs>
+  <use href="#atom" transform="translate(42 41) rotate(22)"/>
+  <use href="#star" x="97" y="23"/>
+  <use href="#pencil" transform="translate(153 37) rotate(42)"/>
+  <use href="#orbit" transform="translate(233 34) rotate(-20)"/>
+  <use href="#molecule" transform="translate(331 26) rotate(25)"/>
+  <use href="#book" transform="translate(419 38) rotate(18)"/>
+  <use href="#star" x="373" y="65"/>
+  <g transform="translate(97 104) rotate(-22)">
+    <path d="M-9-20H9v5H-9ZM-6-15v11l-11 19q-3 6 4 6h26q7 0 4-6L6-4v-11M-11 5q5-4 11 0t11 0M6-9H2M6-5H4"/>
+    <circle cx="-6" cy="13" r="2"/><circle cx="4" cy="11" r="1.2"/>
+  </g>
+  <use href="#bubbles" x="65" y="85"/>
+  <g transform="translate(187 97) rotate(12)">
+    <path d="M-19-2 17-16 7 17l-9-9-8 6v-9ZM-10 5l27-21L-2 8"/>
+    <path stroke-dasharray="3 5" d="M-22 7q-3 16-20 12t-5 9"/>
+  </g>
+  <use href="#tube" transform="translate(281 88) rotate(24)"/>
+  <use href="#star" x="244" y="111"/>
+  <use href="#pencil" transform="translate(412 113) rotate(-35)"/>
+  <use href="#book" transform="translate(36 164) rotate(-15)"/>
+  <use href="#molecule" transform="translate(145 162) rotate(47)"/>
+  <g transform="translate(232 167) rotate(-18)">
+    <path d="M-13-9q10-11 22-4t7 17Q10 15-3 11l-10 5 2-9q-10-7-2-16Z"/>
+    <path d="M-7-2h.1M0-2h.1M7-2h.1" stroke-width="3"/>
+  </g>
+  <g transform="translate(345 146) rotate(14)">
+    <path d="M-6-20h11v5H-6ZM-4-15V0h7v-15M-5 0h9v5h-9ZM3-10q17-2 17 13t-18 16v3m-7 0v-3q-7 0-10-8M-18 10H4M3-4q10-2 10 7T-3 14h-10M-17 22h32v4h-32Z"/>
+  </g>
+  <use href="#star" x="444" y="182"/>
+  <use href="#tube" transform="translate(19 240) rotate(-22)"/>
+  <use href="#orbit" transform="translate(97 222) rotate(26)"/>
+  <use href="#star" x="184" y="222"/>
+  <use href="#atom" transform="translate(278 232) rotate(-7)"/>
+  <use href="#bubbles" x="326" y="211"/>
+  <g transform="translate(388 224) rotate(-16)">
+    <path d="M-12-15h24v30h-24ZM-7-15v30M-15-10h5m-5 6h5m-5 6h5m-5 6h5M-3-9h10M-3-4h7"/>
+  </g>
+  <use href="#molecule" transform="translate(49 307) rotate(-12)"/>
+  <use href="#pencil" transform="translate(126 281) rotate(25)"/>
+  <use href="#star" x="168" y="332"/>
+  <use href="#bubbles" x="84" y="331"/>
+  <g transform="translate(205 290) rotate(20)">
+    <path d="M-17-17h32l-4 4v27q0 5-5 5h-16q-5 0-5-5v-28ZM-15 1q5-4 13 0t13 0M-15-10h6m-6 5h4m-4 11h6"/>
+    <circle cx="3" cy="9" r="2"/><circle cx="-4" cy="13" r="1"/>
+  </g>
+  <use href="#star" x="268" y="309"/>
+  <g transform="translate(330 297) rotate(15)">
+    <path d="M-6 12c0-8-8-8-8-18a14 14 0 0 1 28 0c0 10-8 10-8 18ZM-5 16H5m-8 4h6M-2 12l-2-14 4 4 4-4-2 14M-20-8h-5m43-3 5-3M-15-20l-3-4"/>
+  </g>
+  <use href="#tube" transform="translate(425 306) rotate(33)"/>
+  <path d="M9 97h6m-3-3v6m201-28h8m-4-4v8m65-57h5m-2-3v6M94 169h8m-4-4v8m197 3h7m-4-4v8m143 63h7m-4-4v8M163 269h6m-3-3v6m202 65h7m-4-4v8"/>
+  <path d="M66 13h.1M116 59h.1M40 115h.1M6 198h.1M172 195h.1M247 74h.1M316 104h.1M349 72h.1M450 78h.1M390 162h.1M207 212h.1M56 255h.1M93 277h.1M111 336h.1M239 340h.1M289 275h.1M389 285h.1M456 335h.1M355 237h.1M228 241h.1" stroke-width="3.5"/>
+</svg>

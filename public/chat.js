@@ -6,37 +6,117 @@ const credentials = $('#credentials');
 const question = $('#question');
 const messages = $('#messages');
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
-const suggestions = [...document.querySelectorAll('.suggestions button')];
-const originals = suggestions.map(button => [button.textContent.trim(), button.dataset.question]);
-const aiExamples = [
-  ['Variabel bebas', 'Apa bedanya variabel bebas dan variabel terikat?'],
-  ['Hipotesis', 'Bagaimana cara menyusun hipotesis yang bisa diuji?'],
-  ['Format laporan', 'Apa struktur laporan praktikum yang baik?'],
-  ['Titrasi', 'Jelaskan pengertian titrasi secara sederhana.'],
-];
+const thread = $('#thread');
+const drafts = { lablog: '', groq: '' };
+const prompts = {
+  lablog: [
+    ['calendar', 'Jadwal terdekat', 'Jadwal berikutnya'],
+    ['journal', 'Log terbaru', 'Log terbaru'],
+    ['stats', 'Ringkasan praktikum', 'Ringkas praktikum saya'],
+    ['flask', 'Alat dan bahan', 'Alat dan bahan'],
+  ],
+  groq: [
+    ['spark', 'Apa itu variabel bebas?', 'Apa bedanya variabel bebas dan variabel terikat?'],
+    ['journal', 'Cara menulis laporan', 'Bagaimana struktur laporan praktikum yang baik?'],
+    ['stats', 'Cara membuat hipotesis', 'Bagaimana cara menyusun hipotesis yang bisa diuji?'],
+    ['flask', 'Apa itu titrasi?', 'Jelaskan pengertian titrasi secara sederhana.'],
+  ],
+};
 let mode = 'lablog';
 let session = null;
 let pending = '';
 let registering = false;
 
+function icon(id) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#' + id);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(use);
+  return svg;
+}
+
+function setTime(time = document.createElement('time')) {
+  const now = new Date();
+  time.dateTime = now.toISOString();
+  time.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  return time;
+}
+
+function resizeInput() {
+  question.style.height = 'auto';
+  question.style.height = question.scrollHeight + 'px';
+  $('#count').textContent = question.value.length + '/500';
+  $('#count').hidden = question.value.length < 450;
+}
+question.oninput = resizeInput;
+
+function showPrompts() {
+  if (messages.childElementCount) return;
+  $('#intro').textContent = mode === 'groq'
+    ? 'Mau bahas materi apa? Pilih contoh di bawah atau ketik pertanyaanmu sendiri.'
+    : 'Aku bisa bantu cek jadwal dan jurnal praktikummu. Mau lihat yang mana?';
+  $('#suggestions').replaceChildren(...prompts[mode].map(([id, label, message]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(icon(id), label);
+    button.onclick = () => send(message, true);
+    return button;
+  }));
+}
+
 function selectMode(next) {
-  mode = next;
-  const ai = mode === 'groq';
+  if (next !== mode) {
+    // Draf untuk data pribadi tetap di mode asalnya.
+    drafts[mode] = question.value;
+    mode = next;
+    question.value = drafts[mode];
+    resizeInput();
+  }
   for (const button of modeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
-  suggestions.forEach((button, index) => {
-    const [label, prompt] = (ai ? aiExamples : originals)[index];
-    button.lastChild.textContent = label;
-    button.dataset.question = prompt;
-  });
-  $('#privacy').hidden = !ai;
-  $('#guide').hidden = ai || !session;
-  $('#intro').textContent = ai ? 'Tanyakan konsep praktikum kepada Groq tanpa menyertakan isi jurnal.'
-    : 'Lihat catatan praktikum atau pilih Tanya AI untuk membahas materi.';
-  question.placeholder = ai ? 'Tanyakan materi praktikum ke Groq…' : 'Tulis pertanyaanmu di sini…';
+  $('#privacy').hidden = mode !== 'groq';
+  question.placeholder = mode === 'groq' ? 'Tanya Groq AI…' : 'Ketik pesan';
+  showPrompts();
 }
 for (const button of modeButtons) button.onclick = () => selectMode(button.dataset.mode);
+
+const popups = [$('#more'), $('#smile')];
+function setPopup(toggle, open) {
+  toggle.setAttribute('aria-expanded', String(open));
+  document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
+}
+for (const toggle of popups) {
+  toggle.onclick = () => setPopup(toggle, toggle.getAttribute('aria-expanded') !== 'true');
+}
+document.addEventListener('click', event => {
+  for (const toggle of popups) {
+    if (!toggle.contains(event.target)) setPopup(toggle, false);
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const toggle of popups) {
+    if (toggle.getAttribute('aria-expanded') === 'true') {
+      setPopup(toggle, false);
+      toggle.focus();
+    }
+  }
+});
+for (const symbol of ['👋', '😊', '😄', '🤔', '👍', '🙏', '✅', '💡', '🧪', '🔬', '📚', '📅', '📝', '🎓', '✨']) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = symbol;
+  button.onclick = () => {
+    const remaining = question.maxLength - question.value.length + question.selectionEnd - question.selectionStart;
+    if (symbol.length <= remaining) question.setRangeText(symbol, question.selectionStart, question.selectionEnd, 'end');
+    resizeInput();
+    question.focus();
+  };
+  $('#emoji').append(button);
+}
 
 async function post(path, body, token) {
   const headers = { 'Content-Type': 'application/json' };
@@ -58,20 +138,20 @@ function errorText(error) {
 function renderSession(user) {
   // Token hanya hidup di memori tab ini.
   session = user;
-  $('#auth').textContent = user ? 'Keluar' : 'Masuk';
+  $('#auth span').textContent = user ? 'Keluar' : 'Masuk';
   $('#account').hidden = !user;
   $('#account').textContent = user?.nama || '';
-  $('#hint').hidden = Boolean(user);
-  if (!user) selectMode('lablog');
-  $('#guide').hidden = !user || mode === 'groq';
+  $('#hello').textContent = user ? 'Hai, ' + user.nama.split(/\s+/)[0] + '! 👋' : 'Hai, aku LabLog! 👋';
 }
 
 function clearChat() {
   messages.replaceChildren();
-  $('#chat').hidden = true;
-  $('#welcome').hidden = false;
-  question.value = '';
-  question.focus();
+  drafts.groq = drafts.lablog = question.value = '';
+  $('#suggestions').hidden = false;
+  showPrompts();
+  setTime($('#start'));
+  resizeInput();
+  thread.scrollTop = 0;
 }
 
 function authMode(create) {
@@ -83,6 +163,8 @@ function authMode(create) {
   }
   credentials.elements.password.autocomplete = create ? 'new-password' : 'current-password';
   credentials.elements.password.placeholder = create ? 'Minimal 8 karakter' : '';
+  $('#subheading').textContent = create ? 'Daftar untuk mengobrol dengan LabLog.'
+    : pending ? 'Masuk untuk mengirim pesanmu.' : 'Masuk untuk mulai mengobrol.';
   $('#title').textContent = create ? 'Buat akun LabLog' : 'Masuk ke LabLog';
   $('#credentials [type=submit]').textContent = create ? 'Daftar dan masuk' : 'Masuk';
   $('#switch').textContent = create ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar';
@@ -105,12 +187,12 @@ $('#close').onclick = () => dialog.close();
 dialog.oncancel = event => { if ($('#close').disabled) event.preventDefault(); };
 dialog.onclose = () => { credentials.reset(); pending = ''; };
 $('#switch').onclick = () => authMode(!registering);
-$('#join').onclick = () => login();
 $('#auth').onclick = async () => {
   if (!session) return login();
   const { refreshToken } = session;
   renderSession(null);
   clearChat();
+  selectMode('lablog');
   try {
     await post('auth/logout', { refreshToken });
   } catch (error) {
@@ -134,7 +216,7 @@ credentials.onsubmit = async event => {
     renderSession(user);
     const message = pending;
     dialog.close();
-    if (message) send(message);
+    if (message) send(message, true);
     else question.focus();
   } catch (error) {
     $('#notice').textContent = errorText(error);
@@ -157,59 +239,72 @@ async function ask(message) {
 }
 
 function appendMessage(message) {
-  const sent = document.createElement('p');
-  sent.className = 'question';
-  sent.textContent = message;
+  const sent = document.createElement('div');
+  sent.className = 'outgoing';
+  const time = setTime();
+  sent.append(message, time);
   const reply = document.createElement('div');
-  reply.className = 'reply';
-  const text = document.createElement('p');
-  text.textContent = 'Sebentar, ya…';
-  reply.append($('.logo').cloneNode(true), text);
+  reply.className = 'incoming typing';
+  reply.setAttribute('aria-label', 'LabLog sedang mengetik');
+  for (let i = 0; i < 3; i++) reply.append(document.createElement('i'));
   messages.append(sent, reply);
-  messages.scrollTop = messages.scrollHeight;
-  return text;
+  thread.scrollTop = thread.scrollHeight;
+  return { time, reply };
 }
 
-async function send(message) {
+function showAnswer(reply, text, ai = false) {
+  reply.replaceChildren();
+  reply.classList.remove('typing');
+  reply.removeAttribute('aria-label');
+  if (ai) {
+    const origin = document.createElement('span');
+    origin.className = 'origin';
+    origin.textContent = 'Groq AI';
+    reply.append(origin);
+  }
+  reply.append(text, setTime());
+  reply.scrollIntoView({ block: reply.clientHeight > thread.clientHeight ? 'start' : 'nearest' });
+}
+
+async function send(message, shortcut = false) {
   if (!message || question.readOnly) return;
   if (!session) return login(message);
-  $('#welcome').hidden = true;
-  $('#chat').hidden = false;
-  question.value = '';
+  $('#suggestions').hidden = true;
+  if (!shortcut || question.value.trim() === message) question.value = '';
+  resizeInput();
   question.readOnly = true;
-  const controls = [$('#composer button'), $('#reset'), $('#auth'), $('#guide button'), ...modeButtons];
+  const controls = [$('#send'), $('#reset'), $('#auth'), $('#smile'), ...modeButtons];
   controls.forEach(button => { button.disabled = true; });
-  const reply = appendMessage(message);
+  $('#status').textContent = 'Sedang mengetik…';
+  const { time, reply } = appendMessage(message);
   try {
     const data = await ask(message);
-    if (data.intent === 'groq') reply.dataset.ai = 'true';
-    reply.textContent = data.reply;
+    time.append(icon('checks'));
+    time.title = 'Terkirim';
+    showAnswer(reply, data.reply, data.intent === 'groq');
   } catch (error) {
     if (error.status === 401) {
-      const previousMode = mode;
       renderSession(null);
       clearChat();
-      selectMode(previousMode);
       login(message);
       $('#notice').textContent = 'Sesi berakhir. Masuk lagi untuk melanjutkan.';
     } else {
-      reply.textContent = errorText(error);
-      question.value = message;
+      reply.classList.add('failure');
+      showAnswer(reply, errorText(error));
+      if (!question.value) question.value = message;
+      resizeInput();
     }
   } finally {
     controls.forEach(button => { button.disabled = false; });
     question.readOnly = false;
-    if (!dialog.open) {
-      reply.scrollIntoView({ block: 'nearest' });
-      question.focus();
-    }
+    $('#status').textContent = 'Asisten praktikum';
+    if (!dialog.open && matchMedia('(pointer: fine)').matches) question.focus({ preventScroll: true });
   }
 }
 
 $('#reset').onclick = clearChat;
-for (const button of document.querySelectorAll('[data-question]')) {
-  button.onclick = () => send(button.dataset.question);
-}
+selectMode('lablog');
+setTime($('#start'));
 $('#composer').onsubmit = event => {
   event.preventDefault();
   send(question.value.trim());

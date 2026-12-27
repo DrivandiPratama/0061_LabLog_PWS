@@ -48,7 +48,7 @@ after(async () => {
 
 test("Kesehatan, UI, berkas Swagger dan semua operasi OpenAPI", async () => {
   await api("GET", "health", 200);
-  for (const url of ["/", "/chat.js", "/chat.css", "/api-docs", "/swagger-init.js",
+  for (const url of ["/", "/chat.js", "/chat.css", "/lab-pattern.svg", "/api-docs", "/swagger-init.js",
     "/swagger-assets/swagger-ui.css", "/swagger-assets/swagger-ui-bundle.js"]) {
     assert.equal((await fetch(base + url)).status, 200, url);
   }

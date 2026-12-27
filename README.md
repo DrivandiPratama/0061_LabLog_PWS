@@ -12,6 +12,8 @@ Proyek akhir Pengembangan Web Service 2026 oleh Drivandi Pratama. LabLog mengemb
 4. Buka **Chatbot** dan masuk dengan akun yang sama. Coba “Ringkas praktikum saya”, “Jadwal berikutnya”, “Log terbaru”, atau “Cari titrasi”. Akun baru masih kosong sampai data dibuat melalui API.
 5. Pilih **Tanya AI** dan coba “Apa bedanya variabel bebas dan variabel terikat?”. Respons yang berasal dari Groq ditandai **Groq AI**. Pilih **Data saya** untuk kembali mencari jurnal.
 
+Halaman utama langsung membuka ruang chat. Tekan **Masuk** atau coba salah satu pertanyaan untuk masuk atau mendaftar. Draf **Data saya** dan **Tanya AI** disimpan terpisah selama tab terbuka. Tekan Enter untuk mengirim pesan atau Shift+Enter untuk membuat baris baru. Menu **⋮** menyediakan **Dokumentasi API** dan **Chat baru**. Memulai chat baru membersihkan percakapan dan kedua draf tanpa mengubah jurnal praktikum.
+
 ## Fitur dan endpoint
 
 Setiap jalur dasar di tabel mendukung POST dan GET. Tambahkan `/{id}` untuk GET detail, PUT sebagian kolom, atau DELETE. Pencarian dengan `/search?q=kata` atau `?q=kata` mencocokkan teks tanpa membedakan huruf besar dan kecil. Semua endpoint ini memerlukan header `Authorization: Bearer <accessToken>`.

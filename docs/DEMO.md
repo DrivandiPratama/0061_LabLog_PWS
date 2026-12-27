@@ -8,7 +8,7 @@
 | 2–5 | Buka `/api/health` lalu `/api-docs`. Panggil profil sebelum login, kemudian register dan login dengan alamat baru. | HTTP 401 sebelum login. Respons login memuat profil dan sepasang token. |
 | 5–10 | Klik **Authorize**, masukkan hanya access token. Jalankan lima POST dari tabel berikut, menggunakan ID dari respons sebelumnya. | Kelima entitas terhubung. |
 | 10–12 | Cari log dengan `q=titrasi`, ubah kesimpulan dengan PUT, lalu GET detail. Coba jumlah alat negatif. | Pencarian mengembalikan log yang sesuai. Perubahan tersimpan. Jumlah negatif ditolak dengan 400. |
-| 12–14 | Masuk di halaman chat. Coba “Cari titrasi” di Data saya. Pilih Tanya AI dan kirim “Apa itu variabel bebas?”. | Pencarian menampilkan data akun. Jawaban materi ditandai Groq AI. |
+| 12–14 | Tekan **Masuk** di ruang chat. Coba “Cari titrasi” di **Data saya**. Pilih **Tanya AI** dan kirim “Apa itu variabel bebas?”. Buka **⋮ → Dokumentasi API** untuk melihat Swagger. | Pencarian menampilkan data akun. Jawaban materi ditandai Groq AI. |
 | 14–16 | Di Swagger, gunakan refresh token dari login Swagger. Coba token lama sekali lagi. Perbarui Authorize. | Penukaran pertama berhasil. Token lama ditolak dengan 401. |
 | 16–18 | Hapus mata praktikum contoh, periksa kembali daftar anak, lalu logout menggunakan refresh token terbaru. Keluar juga dari tab chatbot. | Data anak ikut terhapus dan sesi tidak bisa diperbarui lagi. |
 
