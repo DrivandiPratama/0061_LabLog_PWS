@@ -4,7 +4,7 @@ node_modules
 .git
 tests
 Pengumpulan
-scripts
+scripts/init-db.js
 docs/*.md
 docs/*.puml
 docs/progres

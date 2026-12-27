@@ -4,7 +4,9 @@
   "description": "Jurnal praktikum pribadi dengan REST API dan chatbot LabLog",
   "main": "server.js",
   "scripts": {
+    "predev": "node scripts/local.js auto",
     "dev": "nodemon server.js",
+    "prestart": "node scripts/local.js auto",
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
     "local": "node scripts/local.js",
