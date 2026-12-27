@@ -35,12 +35,15 @@ const schemas = {
   UbahProfil: object({ nama }),
   SesiLogin: object({ ...profile, ...tokens }),
   Token: object(tokens),
-  Pesan: object({ message: text("Jadwal berikutnya", 500) }),
+  Pesan: object({
+    message: text("Jadwal berikutnya", 500),
+    mode: { type: "string", enum: ["lablog", "groq"], default: "lablog" },
+  }, ["message"]),
   Jawaban: object({
     reply: text("Belum ada sesi hari ini atau setelahnya. Tambahkan sesi melalui menu Sesi Praktikum di dokumentasi API."),
     intent: {
       type: "string", example: "jadwal",
-      enum: ["bantuan", "ringkasan", "mata", "jadwal", "sesi", "log", "alat", "dokumentasi", "cari", "tidak_dikenal"],
+      enum: ["bantuan", "ringkasan", "mata", "jadwal", "sesi", "log", "alat", "dokumentasi", "cari", "tidak_dikenal", "groq"],
     },
   }),
 };
@@ -52,8 +55,9 @@ const errorMessages = {
   404: "Data atau induknya tidak ditemukan pada akun ini.",
   409: "Email sudah terdaftar.",
   413: "Ukuran permintaan terlalu besar.",
+  429: "Batas permintaan AI tercapai.",
   500: "Terjadi kesalahan pada server.",
-  503: "Basis data tidak dapat dihubungi.",
+  503: "Layanan yang diperlukan tidak tersedia.",
 };
 
 // Setiap operasi menyatakan bentuk respons sukses, kesalahan dan kebutuhan autentikasi.
@@ -125,9 +129,9 @@ const paths = {
     }),
   },
   "/api/chatbot": {
-    post: operation("Chatbot", "askChatbot", "Tanya tentang praktikum milik sendiri", {
-      body: "Pesan", data: ref("Jawaban"), message: "Pesan diproses",
-      description: "Asisten berbasis aturan ini hanya membaca data. Coba “Ringkas praktikum saya”, “Jadwal berikutnya”, “Log terbaru”, atau “Cari titrasi”. Jadwal memakai waktu Indonesia barat (WIB). Daftar memuat maksimal 5 baris dan pencarian menampilkan maksimal 3 hasil per kategori.",
+    post: operation("Chatbot", "askChatbot", "Baca jurnal sendiri atau tanyakan materi ke Groq", {
+      body: "Pesan", data: ref("Jawaban"), message: "Pesan diproses", errors: [429, 503],
+      description: 'Mode **lablog** (bawaan) membaca data akun sendiri. Coba “Jadwal berikutnya” atau “Cari titrasi”. Jadwal memakai WIB. Daftar maksimal 5 baris, pencarian maksimal 3 per kategori.\n\nMode **groq** mengirim hanya pertanyaan saat ini ke layanan AI, tanpa riwayat atau data jurnal. Hindari informasi pribadi. Contoh `{"mode":"groq","message":"Apa itu hipotesis?"}`.',
     }),
   },
 };

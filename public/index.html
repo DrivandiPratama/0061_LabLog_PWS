@@ -59,7 +59,7 @@
         </g>
       </svg>
       <h1 id="greeting">Ada yang bisa kubantu?</h1>
-      <p>Aku asisten LabLog. Tanyakan apa saja seputar data praktikummu.</p>
+      <p id="intro">Lihat catatan praktikum atau pilih Tanya AI untuk membahas materi.</p>
       <div class="suggestions">
         <button data-question="Ringkas praktikum saya">
           <svg class="icon"><use href="#out"/></svg>
@@ -91,6 +91,11 @@
       <div id="messages" role="log" aria-label="Percakapan" aria-live="polite"></div>
     </section>
     <footer>
+      <div class="modes" role="group" aria-label="Pilih sumber jawaban">
+        <button type="button" data-mode="lablog" aria-pressed="true">Data saya</button>
+        <button type="button" data-mode="groq" aria-pressed="false">Tanya AI</button>
+      </div>
+      <p id="privacy" hidden>Hanya pesan ini yang dikirim ke Groq. Hindari data pribadi dan periksa kembali jawaban AI.</p>
       <form id="composer">
         <textarea id="question" rows="1" maxlength="500" aria-label="Pesan" placeholder="Tulis pertanyaanmu di sini…" required></textarea>
         <button type="submit" class="primary" aria-label="Kirim pesan">

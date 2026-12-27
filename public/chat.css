@@ -55,7 +55,7 @@ main {
 h1 { font-size: clamp(29px, 4vw, 46px); font-weight: 720; line-height: 1.2; letter-spacing: -.045em; margin: 0; }
 p { margin: 0; color: var(--muted); }
 #welcome p { margin: 12px auto 0; font-size: 17px; }
-.suggestions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: clamp(24px, 5vh, 50px) auto 22px; }
+.suggestions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: clamp(18px, 3vh, 32px) auto 18px; }
 .suggestions button {
   padding: 17px; font-size: 15px; border: 1px solid var(--line); border-radius: 18px;
   text-align: left; background: #fffd; color: var(--ink); transition: .18s ease;
@@ -78,6 +78,11 @@ textarea::placeholder { color: #748b82; }
 #composer button { padding: 12px; border-radius: 50%; }
 #composer svg { height: 23px; width: 23px; stroke-width: 2.3; }
 footer { padding-bottom: 24px; }
+.modes { display: flex; gap: 4px; width: fit-content; margin: 0 auto 12px; background: #e2eee9; border-radius: 24px; padding: 4px; }
+.modes button { border-radius: 20px; padding: 7px 19px; font-size: 14px; color: #386058; }
+.modes [aria-pressed="true"] { color: white; background: var(--green); }
+#privacy { margin: 0 0 12px; color: #386058; }
+.reply p[data-ai]::before { display: block; content: "Groq AI"; color: var(--green); font-size: 12px; font-weight: 700; margin-bottom: 5px; }
 footer p { text-align: center; margin: 16px 0 0; font-size: 13px; }
 footer button:hover, #switch:hover, #reset:hover { text-decoration: underline; }
 #chat { flex: 1; display: flex; flex-direction: column; }

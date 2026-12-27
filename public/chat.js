@@ -5,9 +5,38 @@ const dialog = $('dialog');
 const credentials = $('#credentials');
 const question = $('#question');
 const messages = $('#messages');
+const modeButtons = [...document.querySelectorAll('[data-mode]')];
+const suggestions = [...document.querySelectorAll('.suggestions button')];
+const originals = suggestions.map(button => [button.textContent.trim(), button.dataset.question]);
+const aiExamples = [
+  ['Variabel bebas', 'Apa bedanya variabel bebas dan variabel terikat?'],
+  ['Hipotesis', 'Bagaimana cara menyusun hipotesis yang bisa diuji?'],
+  ['Format laporan', 'Apa struktur laporan praktikum yang baik?'],
+  ['Titrasi', 'Jelaskan pengertian titrasi secara sederhana.'],
+];
+let mode = 'lablog';
 let session = null;
 let pending = '';
 let registering = false;
+
+function selectMode(next) {
+  mode = next;
+  const ai = mode === 'groq';
+  for (const button of modeButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  }
+  suggestions.forEach((button, index) => {
+    const [label, prompt] = (ai ? aiExamples : originals)[index];
+    button.lastChild.textContent = label;
+    button.dataset.question = prompt;
+  });
+  $('#privacy').hidden = !ai;
+  $('#guide').hidden = ai || !session;
+  $('#intro').textContent = ai ? 'Tanyakan konsep praktikum kepada Groq tanpa menyertakan isi jurnal.'
+    : 'Lihat catatan praktikum atau pilih Tanya AI untuk membahas materi.';
+  question.placeholder = ai ? 'Tanyakan materi praktikum ke Groq…' : 'Tulis pertanyaanmu di sini…';
+}
+for (const button of modeButtons) button.onclick = () => selectMode(button.dataset.mode);
 
 async function post(path, body, token) {
   const headers = { 'Content-Type': 'application/json' };
@@ -33,7 +62,8 @@ function renderSession(user) {
   $('#account').hidden = !user;
   $('#account').textContent = user?.nama || '';
   $('#hint').hidden = Boolean(user);
-  $('#guide').hidden = !user;
+  if (!user) selectMode('lablog');
+  $('#guide').hidden = !user || mode === 'groq';
 }
 
 function clearChat() {
@@ -114,7 +144,8 @@ credentials.onsubmit = async event => {
 };
 
 async function ask(message) {
-  const request = () => post('chatbot', { message }, session.accessToken);
+  const body = { message, mode };
+  const request = () => post('chatbot', body, session.accessToken);
   try {
     return await request();
   } catch (error) {
@@ -146,16 +177,19 @@ async function send(message) {
   $('#chat').hidden = false;
   question.value = '';
   question.readOnly = true;
-  const controls = [$('#composer button'), $('#reset'), $('#auth'), $('#guide button')];
+  const controls = [$('#composer button'), $('#reset'), $('#auth'), $('#guide button'), ...modeButtons];
   controls.forEach(button => { button.disabled = true; });
   const reply = appendMessage(message);
   try {
     const data = await ask(message);
+    if (data.intent === 'groq') reply.dataset.ai = 'true';
     reply.textContent = data.reply;
   } catch (error) {
     if (error.status === 401) {
+      const previousMode = mode;
       renderSession(null);
       clearChat();
+      selectMode(previousMode);
       login(message);
       $('#notice').textContent = 'Sesi berakhir. Masuk lagi untuk melanjutkan.';
     } else {
