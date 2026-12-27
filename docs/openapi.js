@@ -43,7 +43,7 @@ const schemas = {
     reply: text("Belum ada sesi hari ini atau setelahnya. Tambahkan sesi melalui menu Sesi Praktikum di dokumentasi API."),
     intent: {
       type: "string", example: "jadwal",
-      enum: ["bantuan", "ringkasan", "mata", "jadwal", "sesi", "log", "alat", "dokumentasi", "cari", "tidak_dikenal", "groq"],
+      enum: ["bantuan", "ringkasan", "mata", "jadwal", "sesi", "log", "alat", "dokumentasi", "cari", "tidak_dikenal", "groq", "di_luar_konteks", "arahan_data"],
     },
   }),
 };
@@ -131,7 +131,7 @@ const paths = {
   "/api/chatbot": {
     post: operation("Chatbot", "askChatbot", "Baca jurnal sendiri atau tanyakan materi ke Groq", {
       body: "Pesan", data: ref("Jawaban"), message: "Pesan diproses", errors: [429, 503],
-      description: 'Mode **lablog** (bawaan) membaca data akun sendiri. Coba “Jadwal berikutnya” atau “Cari titrasi”. Jadwal memakai WIB. Daftar maksimal 5 baris, pencarian maksimal 3 per kategori.\n\nMode **groq** mengirim hanya pertanyaan saat ini ke layanan AI, tanpa riwayat atau data jurnal. Hindari informasi pribadi. Contoh `{"mode":"groq","message":"Apa itu hipotesis?"}`.',
+      description: 'Mode **lablog** (bawaan) membaca data akun sendiri. Coba “Jadwal berikutnya” atau “Cari titrasi”. Jadwal memakai WIB. Daftar maksimal 5 baris, pencarian maksimal 3 per kategori.\n\nMode **groq** membahas LabLog dan praktikum. Contoh `{"mode":"groq","message":"Apa itu hipotesis?"}`. Hanya pertanyaan yang lolos pemeriksaan awal dikirim ke Groq, tanpa riwayat atau data jurnal. Hindari informasi pribadi. Respons HTTP 200 berisi intent **groq** untuk jawaban materi, **bantuan** untuk panduan LabLog, **di_luar_konteks** untuk penolakan topik atau **arahan_data** untuk beralih ke Data saya.',
     }),
   },
 };

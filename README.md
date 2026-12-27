@@ -41,6 +41,20 @@ Dokumentasi menyimpan judul, nama berkas, dan tautan HTTP atau HTTPS. Berkas tet
 - **Data saya** memakai aturan bahasa Indonesia dan kueri milik akun yang aktif. Mode ini digunakan saat `mode` tidak diisi atau bernilai `lablog`. Jadwal memakai WIB dan pencarian menampilkan hingga tiga catatan per kategori. Mode ini tetap berfungsi tanpa koneksi ke Groq.
 - **Tanya AI** memakai Groq untuk pertanyaan materi. Coba `POST /api/chatbot` dengan Bearer token dan `{"mode":"groq","message":"Apa itu hipotesis?"}`. Jika berhasil, respons berisi `data.intent` bernilai `groq` dan jawaban ada di `data.reply`. Backend hanya meneruskan instruksi tetap dan satu pertanyaan. Riwayat chat, profil, JWT, dan isi database tidak disertakan. Hindari informasi pribadi saat mengetik pertanyaan. Periksa jawaban sebelum dipakai dalam laporan.
 
+#### Batas topik Tanya AI
+
+Server memeriksa topik sebelum memakai kuota Groq. Pesan yang lolos dinilai lagi oleh model dalam satu permintaan dengan [format terstruktur Groq](https://console.groq.com/docs/structured-outputs). Server hanya menampilkan teks buatan model untuk kategori materi praktikum. Untuk kategori lain, server memilih pesan bawaan. Jika format respons tidak valid, teks mentah dari model tidak ditampilkan.
+
+| Contoh pertanyaan | `data.intent` | Hasil |
+| --- | --- | --- |
+| Apa itu hipotesis? | `groq` | Penjelasan materi praktikum |
+| Bagaimana cara menambah log di LabLog? | `bantuan` | Petunjuk penggunaan aplikasi |
+| Jadwal praktikum saya? | `arahan_data` | Arahan ke mode Data saya |
+| Apa resep nasi goreng? | `di_luar_konteks` | Penolakan dan contoh pertanyaan yang sesuai |
+| Apa itu titrasi dan siapa penemu telepon? | `di_luar_konteks` | Penolakan seluruh pertanyaan campuran |
+
+Semua hasil di tabel dikembalikan sebagai balasan chat HTTP 200. Filter topik dapat keliru. Jika pertanyaan yang relevan ditolak, sebutkan konteks praktikum dan tanyakan satu hal dalam satu pesan.
+
 Pesan maksimal 500 karakter. Setiap proses server membatasi permintaan Groq hingga 5 per akun dan 30 secara keseluruhan dalam 60 detik. Batas ini berlaku per proses, sehingga beberapa instans Vercel dapat memiliki penghitung berbeda. HTTP 429 berarti batas permintaan tercapai. Jika muncul HTTP 503 pada mode AI, coba lagi atau gunakan Data saya. Halaman chat menyimpan token di memori tab dan meminta login lagi setelah halaman dimuat ulang.
 
 ## Jalankan di Windows

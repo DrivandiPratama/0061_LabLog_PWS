@@ -55,7 +55,7 @@ question.oninput = resizeInput;
 function showPrompts() {
   if (messages.childElementCount) return;
   $('#intro').textContent = mode === 'groq'
-    ? 'Mau bahas materi apa? Pilih contoh di bawah atau ketik pertanyaanmu sendiri.'
+    ? 'Aku bisa bantu soal LabLog, materi praktikum, dan cara menulis laporan. Mau bahas apa?'
     : 'Aku bisa bantu cek jadwal dan jurnal praktikummu. Mau lihat yang mana?';
   $('#suggestions').replaceChildren(...prompts[mode].map(([id, label, message]) => {
     const button = document.createElement('button');
@@ -78,7 +78,7 @@ function selectMode(next) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
   $('#privacy').hidden = mode !== 'groq';
-  question.placeholder = mode === 'groq' ? 'Tanya Groq AI…' : 'Ketik pesan';
+  question.placeholder = mode === 'groq' ? 'Tanya tentang praktikum atau LabLog…' : 'Ketik pesan';
   showPrompts();
 }
 for (const button of modeButtons) button.onclick = () => selectMode(button.dataset.mode);

@@ -138,6 +138,9 @@ test("Mode AI wajib login, input dibatasi, mode data tetap berjalan tanpa kunci 
     await api("POST", "chatbot", 400, { ...body, mode: "lain" }, a.accessToken);
     await api("POST", "chatbot", 400, { ...body, id_user: b.id_user }, a.accessToken);
     await api("POST", "chatbot", 503, body, a.accessToken);
+    const ask = message => api("POST", "chatbot", 200, { ...body, message }, a.accessToken);
+    assert.equal((await ask("Resep nasi goreng")).intent, "di_luar_konteks");
+    assert.equal((await ask("Jadwal praktikum saya")).intent, "arahan_data");
     const result = await api("POST", "chatbot", 200, { message: "Ringkasan", mode: "lablog" }, a.accessToken);
     assert.equal(result.intent, "ringkasan");
   } finally {

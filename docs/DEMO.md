@@ -30,7 +30,9 @@ Gunakan tanggal hari ini atau sesudahnya agar sesi muncul dalam jadwal. Ubah sem
 
 **Mengapa ada dua token?** Access token berumur pendek dipakai untuk memanggil API. Database menyimpan hash refresh token. Saat ditukar, pembaruan bersyarat dan penerbitan token baru berjalan dalam satu transaksi. Dua permintaan bersamaan hanya dapat berhasil sekali. Logout mencabut refresh token, sementara access token lama tetap berlaku sampai masa berlakunya habis.
 
-**Bagaimana chatbot bekerja?** Data saya menggunakan aturan untuk memilih pencarian atau agregasi Sequelize dengan batas pemilik yang sama seperti CRUDS. Tanya AI mengirim pesan saat ini ke Groq beserta instruksi tetap. Model tidak memiliki akses database. Kunci Groq disimpan di lingkungan server. Kedua mode memerlukan login.
+**Bagaimana chatbot bekerja?** Data saya menggunakan aturan untuk memilih pencarian atau agregasi Sequelize dengan batas pemilik yang sama seperti CRUDS. Tanya AI memeriksa topik di server lalu mengirim pertanyaan yang lolos ke Groq beserta instruksi tetap. Model tidak memiliki akses database. Kunci Groq disimpan di lingkungan server. Kedua mode memerlukan login.
+
+**Bagaimana mendemonstrasikan batas topik?** Di Tanya AI, coba “Apa itu hipotesis?”, lalu “Resep nasi goreng” dan “Apa itu titrasi dan siapa penemu telepon?”. Pertanyaan pertama mendapat jawaban materi. Dua pertanyaan berikutnya mendapat balasan pembatasan topik. Coba “Jadwal praktikum saya” untuk melihat arahan ke Data saya. Di Swagger, periksa nilai `data.intent` dari setiap respons.
 
 **Apa yang berubah di cloud?** Koneksi memakai pooler Supabase dengan TLS. Inisialisasi tabel dijalankan terpisah dari permintaan HTTP. RLS aktif dan akses langsung melalui peran `anon` serta `authenticated` dicabut. Backend tetap wajib menegakkan kepemilikan karena koneksi server dapat mengakses seluruh tabel.
 
