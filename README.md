@@ -10,6 +10,7 @@ Proyek akhir Pengembangan Web Service 2026 oleh Drivandi Pratama. LabLog mengemb
 2. Jalankan `POST /api/auth/login` dengan email dan kata sandi tadi. Salin `data.accessToken` ke **Authorize**. Swagger menambahkan awalan Bearer.
 3. Buat mata praktikum, sesi, dan log sesuai urutan di [panduan demo](docs/DEMO.md). Salin ID dari respons untuk membuat data anak. Tambahkan alat pada sesi dan dokumentasi pada log.
 4. Buka **Chatbot** dan masuk dengan akun yang sama. Coba “Ringkas praktikum saya”, “Jadwal berikutnya”, “Log terbaru”, atau “Cari titrasi”. Akun baru masih kosong sampai data dibuat melalui API.
+5. Pilih **Tanya AI** dan coba “Apa bedanya variabel bebas dan variabel terikat?”. Respons yang berasal dari Groq ditandai **Groq AI**. Pilih **Data saya** untuk kembali mencari jurnal.
 
 ## Fitur dan endpoint
 
@@ -33,7 +34,12 @@ Dokumentasi menyimpan judul, nama berkas, dan tautan HTTP atau HTTPS. Berkas tet
 | Profil | `GET /api/auth/profile`, `PUT /api/auth/profile` | Bearer, PUT menerima `nama` |
 | Chatbot | `POST /api/chatbot` | Bearer dan `{"message":"Log terbaru"}` |
 
-Chatbot menggunakan aturan bahasa Indonesia dan kueri data milik akun aktif. Chatbot tidak mengirim catatan ke layanan AI eksternal. Jadwal memakai WIB. Hasil pencarian dibatasi tiga catatan per kategori. Halaman chat menyimpan token hanya di memori sehingga memuat ulang halaman meminta login lagi.
+### Dua mode chatbot
+
+- **Data saya** memakai aturan bahasa Indonesia dan kueri milik akun yang aktif. Mode ini digunakan saat `mode` tidak diisi atau bernilai `lablog`. Jadwal memakai WIB dan pencarian menampilkan hingga tiga catatan per kategori. Mode ini tetap berfungsi tanpa koneksi ke Groq.
+- **Tanya AI** memakai Groq untuk pertanyaan materi. Coba `POST /api/chatbot` dengan Bearer token dan `{"mode":"groq","message":"Apa itu hipotesis?"}`. Jika berhasil, respons berisi `data.intent` bernilai `groq` dan jawaban ada di `data.reply`. Backend hanya meneruskan instruksi tetap dan satu pertanyaan. Riwayat chat, profil, JWT, dan isi database tidak disertakan. Hindari informasi pribadi saat mengetik pertanyaan. Periksa jawaban sebelum dipakai dalam laporan.
+
+Pesan maksimal 500 karakter. Setiap proses server membatasi permintaan Groq hingga 5 per akun dan 30 secara keseluruhan dalam 60 detik. Batas ini berlaku per proses, sehingga beberapa instans Vercel dapat memiliki penghitung berbeda. HTTP 429 berarti batas permintaan tercapai. Jika muncul HTTP 503 pada mode AI, coba lagi atau gunakan Data saya. Halaman chat menyimpan token di memori tab dan meminta login lagi setelah halaman dimuat ulang.
 
 ## Jalankan di Windows
 
@@ -63,5 +69,6 @@ Untuk pengumpulan tersedia [dokumen dua halaman](Pengumpulan/LabLog-Diagram.docx
 | Minggu | Hasil yang dapat diperiksa |
 | --- | --- |
 | 21–27 Desember 2026, dikerjakan 23 Desember | Adaptasi LabLog PAM, 5 fitur CRUDS, rotasi JWT, chatbot, diagram, Swagger dengan 42 operasi, 12 tes lokal lulus, dan demo Vercel terhubung ke Supabase. Registrasi hingga logout telah dicoba pada URL publik. |
+| 21–27 Desember 2026, progres 2 pada 27 Desember | Menambahkan mode Tanya AI melalui Groq di samping mode Data saya. Memperbarui skema Swagger, membatasi permintaan AI dan menguji pemisahan data. Semua 16 tes lokal lulus. Groq berhasil menjawab pertanyaan uji tentang variabel bebas. |
 
 Perbarui tabel saat ada perubahan pada minggu berikutnya. Catat tanggal, hasil pengujian, dan perubahan yang benar-benar dilakukan.

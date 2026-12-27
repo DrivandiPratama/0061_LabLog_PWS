@@ -13,6 +13,10 @@ Versi demo menggunakan Express.js di Vercel dan PostgreSQL dari integrasi Supaba
 
 ## Vercel
 
+Untuk mengaktifkan **Tanya AI**, isi `GROQ_API_KEY` di `.env` lokal dan tambahkan nama yang sama sebagai Secret di Vercel Production. Setelah perubahan, buat deployment baru. Gunakan huruf G di awal. Kunci tidak boleh masuk ke kode browser. Rujukan [Groq](https://console.groq.com/docs/quickstart) dan [Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables).
+
+Untuk menguji integrasi, masuk ke halaman chatbot dan pilih **Tanya AI**. Kirim pertanyaan pendek tentang konsep praktikum. Label **Groq AI** menunjukkan bahwa server menerima jawaban. Gunakan **Data saya** untuk memeriksa akses terhadap catatan. Jika Groq gagal, cek status HTTP di log Vercel, ketersediaan model `openai/gpt-oss-20b`, dan kuota di akun Groq. Jangan mencetak kredensial saat memeriksa log.
+
 - Hubungkan proyek Express ke Vercel melalui CLI atau impor repo dari GitHub. Pilih root yang berisi package.json. Versi demo diterbitkan dari CLI sehingga perubahan GitHub tidak otomatis memperbarui server.
 - Pasang variabel database, `DB_CA` dan dua rahasia JWT pada lingkungan tujuan. Pisahkan database pengembangan dari data produksi saat melanjutkan pengembangan.
 - Inisialisasi database sekali dari terminal tepercaya, lalu jalankan `vercel deploy --prod` setelah pengujian. Fungsi tidak menjalankan sinkronisasi skema pada tiap permintaan.

@@ -8,7 +8,7 @@
 | 2–5 | Buka `/api/health` lalu `/api-docs`. Panggil profil sebelum login, kemudian register dan login dengan alamat baru. | HTTP 401 sebelum login. Respons login memuat profil dan sepasang token. |
 | 5–10 | Klik **Authorize**, masukkan hanya access token. Jalankan lima POST dari tabel berikut, menggunakan ID dari respons sebelumnya. | Kelima entitas terhubung. |
 | 10–12 | Cari log dengan `q=titrasi`, ubah kesimpulan dengan PUT, lalu GET detail. Coba jumlah alat negatif. | Pencarian mengembalikan log yang sesuai. Perubahan tersimpan. Jumlah negatif ditolak dengan 400. |
-| 12–14 | Buka halaman utama. Masuk menggunakan akun yang sama dan tanyakan “Ringkas praktikum saya”, “Cari titrasi”, lalu “Jadwal berikutnya”. | Chatbot membaca data yang baru dibuat. |
+| 12–14 | Masuk di halaman chat. Coba “Cari titrasi” di Data saya. Pilih Tanya AI dan kirim “Apa itu variabel bebas?”. | Pencarian menampilkan data akun. Jawaban materi ditandai Groq AI. |
 | 14–16 | Di Swagger, gunakan refresh token dari login Swagger. Coba token lama sekali lagi. Perbarui Authorize. | Penukaran pertama berhasil. Token lama ditolak dengan 401. |
 | 16–18 | Hapus mata praktikum contoh, periksa kembali daftar anak, lalu logout menggunakan refresh token terbaru. Keluar juga dari tab chatbot. | Data anak ikut terhapus dan sesi tidak bisa diperbarui lagi. |
 
@@ -30,7 +30,7 @@ Gunakan tanggal hari ini atau sesudahnya agar sesi muncul dalam jadwal. Ubah sem
 
 **Mengapa ada dua token?** Access token berumur pendek dipakai untuk memanggil API. Database menyimpan hash refresh token. Saat ditukar, pembaruan bersyarat dan penerbitan token baru berjalan dalam satu transaksi. Dua permintaan bersamaan hanya dapat berhasil sekali. Logout mencabut refresh token, sementara access token lama tetap berlaku sampai masa berlakunya habis.
 
-**Bagaimana chatbot bekerja?** Aturan mengenali jenis pertanyaan. Layanan kemudian menjalankan pencarian atau agregasi Sequelize dengan batas pemilik yang sama seperti CRUDS. Chatbot tidak menjalankan SQL dari pengguna dan tidak menyimpan riwayat percakapan di server.
+**Bagaimana chatbot bekerja?** Data saya menggunakan aturan untuk memilih pencarian atau agregasi Sequelize dengan batas pemilik yang sama seperti CRUDS. Tanya AI mengirim pesan saat ini ke Groq beserta instruksi tetap. Model tidak memiliki akses database. Kunci Groq disimpan di lingkungan server. Kedua mode memerlukan login.
 
 **Apa yang berubah di cloud?** Koneksi memakai pooler Supabase dengan TLS. Inisialisasi tabel dijalankan terpisah dari permintaan HTTP. RLS aktif dan akses langsung melalui peran `anon` serta `authenticated` dicabut. Backend tetap wajib menegakkan kepemilikan karena koneksi server dapat mengakses seluruh tabel.
 
