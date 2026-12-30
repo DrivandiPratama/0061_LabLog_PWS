@@ -16,7 +16,7 @@ const prompts = {
     ['flask', 'Alat dan bahan', 'Alat dan bahan'],
   ],
   groq: [
-    ['spark', 'Apa itu variabel bebas?', 'Apa bedanya variabel bebas dan variabel terikat?'],
+    ['spark', 'Apa itu Kotlin?', 'Apa itu bahasa pemrograman Kotlin?'],
     ['journal', 'Cara menulis laporan', 'Bagaimana struktur laporan praktikum yang baik?'],
     ['stats', 'Cara membuat hipotesis', 'Bagaimana cara menyusun hipotesis yang bisa diuji?'],
     ['flask', 'Apa itu titrasi?', 'Jelaskan pengertian titrasi secara sederhana.'],
@@ -55,7 +55,7 @@ question.oninput = resizeInput;
 function showPrompts() {
   if (messages.childElementCount) return;
   $('#intro').textContent = mode === 'groq'
-    ? 'Aku bisa bantu soal LabLog, materi praktikum, dan cara menulis laporan. Mau bahas apa?'
+    ? 'Aku bisa bantu soal LabLog, praktikum TI dan sains, atau cara menulis laporan. Mau bahas apa?'
     : 'Aku bisa bantu cek jadwal dan jurnal praktikummu. Mau lihat yang mana?';
   $('#suggestions').replaceChildren(...prompts[mode].map(([id, label, message]) => {
     const button = document.createElement('button');

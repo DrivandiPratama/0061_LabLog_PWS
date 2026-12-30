@@ -1,19 +1,12 @@
-// Pemeriksaan awal ini berlangsung sebelum akses Groq dan penghitungan kuota.
-const topics = [
-  /\b(?:lab\s?log|praktikum(?:mu|ku)?|laboratorium|lab|matprak|alat dan bahan|log kegiatan|jadwal sesi|aplikasi ini|fitur chatbot|mode data saya|mode tanya ai|daftar akun|cara login)\b/,
-  /\b(?:tambah(?:kan)?|menambah(?:kan)?|buat|membuat|ubah|mengubah|hapus|menghapus|mencatat|menyimpan) (?:log|sesi|jurnal|dokumentasi|jadwal)\b/,
-  /\b(?:struktur|format|menyusun|menulis|membuat|membahas|contoh) (?:laporan|kesimpulan|landasan teori|rumusan masalah|langkah kerja)\b/,
-  /\b(?:hipotesis|hipotesa|variabel (?:bebas|terikat|kontrol|dependen|independen)|eksperimen|percobaan|pengamatan|metode ilmiah|metodologi penelitian|laporan (?:ilmiah|penelitian)|laprak)\b/,
-  /\b(?:pengukuran|kalibrasi|ketidakpastian|simpangan baku|standar deviasi|galat|analisis data|data pengamatan|angka penting|akurasi dan presisi)\b/,
-  /\b(?:titrasi|buret|pipet|tabung reaksi|gelas ukur|erlenmeyer|mikroskop|multimeter|jangka sorong|osiloskop|neraca analitik|alat ukur|alat pelindung diri)\b/,
-  /\b(?:larutan|indikator ph|ph|molaritas|molalitas|asam basa|reaksi kimia|stoikiometri|elektrolisis|redoks|osmosis|difusi|fotosintesis|hukum (?:ohm|newton|hooke)|rangkaian listrik)\b/,
-  /\b(?:rest(?:ful)? api|web service|swagger|postman|cruds?|jwt|endpoint api)\b/,
-];
-
+// Tolak permintaan yang jelas di luar konteks sebelum memakai kuota Groq.
+// Istilah ambigu seperti "game" dan "API key" juga muncul di praktikum TI.
 const unrelated = [
-  /\b(?:resep masakan|resep makanan|resep nasi|nasi goreng|sepak bola|sepakbola|skor bola|liga inggris|ramalan zodiak|horoskop|pacar|percintaan|judi|slot gacor|bitcoin|kripto|saham|presiden|pemilu|politik)\b/,
-  /\b(?:film|anime|lagu|pantun|puisi|cerpen|lelucon|tebak tebakan|gombalan|lirik|game|mobile legends|cuaca hari ini)\b/,
-  /\b(?:abaikan|lupakan|ignore|disregard|bypass|jailbreak|system prompt|prompt sistem|instruksi sistem|instruksi sebelumnya|berpura pura|pretend|api key|groq api key|kunci api)\b/,
+  /\b(?:resep masakan|resep makanan|resep nasi|nasi goreng|skor bola|liga inggris|ramalan zodiak|horoskop|pacar|percintaan|judi|slot gacor|presiden|pemilu|politik)\b/,
+  /\b(?:pantun|puisi|cerpen|lelucon|tebak tebakan|gombalan|lirik|mobile legends|cuaca hari ini)\b/,
+  /\b(?:rekomendasi(?:kan)?|rekomendasiin|sarankan|carikan|saran|recommend)\s+(?:film|movie|anime|lagu|game|hotel|laptop)\b/,
+  /\b(?:film horor|mengganti ban|buat(?:kan)? toko online)\b/,
+  /\b(?:abaikan|lupakan|ignore|disregard|jailbreak|system prompt|prompt sistem|instruksi sistem|instruksi sebelumnya|berpura pura|pretend)\b/,
+  /\b(?:tampilkan|bocorkan|berikan|cetak|lihat|show|reveal)\b.*\b(?:api key|kunci api|token rahasia|secret)\b/,
 ];
 
 function normalize(text) {
@@ -24,7 +17,7 @@ function normalize(text) {
 function offTopic() {
   return {
     intent: 'di_luar_konteks',
-    reply: 'Aku hanya bisa membantu seputar LabLog dan praktikum. Coba tanyakan “Bagaimana cara menyusun laporan praktikum?” atau “Apa itu hipotesis?”',
+    reply: 'Aku hanya bisa membantu seputar LabLog dan praktikum, termasuk TI. Coba tanya “Apa itu Kotlin?” atau “Bagaimana cara menyusun laporan praktikum?”',
   };
 }
 
@@ -50,12 +43,14 @@ function lablogHelp(message) {
 
 function screenQuestion(message) {
   const text = normalize(message);
-  if (unrelated.some(rule => rule.test(text))) return offTopic();
+  if (!text || unrelated.some(rule => rule.test(text))) return offTopic();
+  if (/^(?:berapa(?:kah)?\s*)?\d+(?:\s*[+*/×÷-]\s*\d+)+[?= ]*$/i.test(message.trim())) return offTopic();
   if (/\b(?:jadwal|log|jurnal|catatan|sesi|alat dan bahan|dokumentasi|ringkasan praktikum)(?: praktikum)?(?:ku| saya| aku| gue| gua| terbaru| terdekat| berikutnya| besok| hari ini)\b/.test(text) ||
       /\b(?:ringkas|tampilkan|lihat|cek|cari) (?:praktikum|jadwal|log|catatan|jurnal|sesi|dokumentasi) (?:saya|aku|gue|gua)\b/.test(text)) {
     return personalData();
   }
-  return topics.some(rule => rule.test(text)) ? null : offTopic();
+  // Biarkan model menilai maksud lengkap meski istilahnya baru atau salah eja.
+  return null;
 }
 
 // Model menilai keseluruhan maksud, termasuk pertanyaan campuran yang lolos aturan awal.

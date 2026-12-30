@@ -179,7 +179,7 @@ Buka [ruang chat](https://0061-lablog-pws.vercel.app/) dan tekan **Masuk**. Guna
 | Mode | Contoh pesan | Cara kerja |
 | --- | --- | --- |
 | **Data saya** | “Cari titrasi” atau “Jadwal berikutnya” | Backend membaca jurnal milik akun yang login melalui Sequelize. Jadwal memakai WIB. Mode ini bisa digunakan tanpa Groq. |
-| **Tanya AI** | “Apa bedanya variabel bebas dan variabel terikat?” | Backend memeriksa topik lalu mengirim pertanyaan materi ke Groq. Jawaban dari model ditandai **Groq AI**. |
+| **Tanya AI** | “Apa itu Kotlin?” atau “Apa fungsi stomata?” | Groq menilai maksud pertanyaan tentang materi praktikum, termasuk pemrograman, jaringan, basis data dan sains. Jawaban dari model ditandai **Groq AI**. |
 
 Chatbot hanya membaca data. Tambahkan atau ubah jurnal lewat Swagger UI. Akun baru belum memiliki catatan. Jika halaman dimuat ulang, masuk kembali karena token hanya disimpan di memori tab.
 
@@ -193,19 +193,22 @@ Kirim salah satu contoh berikut ke `POST /api/chatbot` dengan access token.
 ```
 
 ```json
-{"mode":"groq","message":"Apa itu hipotesis?"}
+{"mode":"groq","message":"Apa itu bahasa pemrograman Kotlin?"}
 ```
 
 Jika `mode` tidak dikirim, server memakai `lablog`. Jawaban tersedia di `data.reply`. Pada mode **Tanya AI**, [pemeriksaan topik](services/chatScope.js) dan [integrasi Groq](services/groq.js) menentukan jenis respons.
 
 | Pesan | Hasil | `data.intent` |
 | --- | --- | --- |
-| Apa itu hipotesis? | Penjelasan materi | `groq` |
+| Apa itu Kotlin? | Penjelasan materi TI | `groq` |
+| Apa fungsi stomata? | Penjelasan materi biologi | `groq` |
 | Bagaimana cara menambah log di LabLog? | Petunjuk aplikasi | `bantuan` |
 | Jadwal praktikum saya? | Arahan ke Data saya | `arahan_data` |
 | Apa resep nasi goreng? | Topik ditolak | `di_luar_konteks` |
-| Apa itu titrasi dan siapa penemu telepon? | Pertanyaan campuran ditolak | `di_luar_konteks` |
+| Apa itu Kotlin dan siapa penemu telepon? | Pertanyaan campuran ditolak seluruhnya | `di_luar_konteks` |
 
+- Pertanyaan boleh langsung menyebut konsep tanpa kata “praktikum”. Filter awal menolak permintaan yang jelas di luar topik dan mengarahkan pertanyaan jurnal pribadi ke **Data saya**. Groq menilai pesan lainnya secara utuh. Server memeriksa kategori dan isi balasan sebelum menampilkannya.
+- Pertanyaan yang dinilai Groq memakai kuota walaupun akhirnya ditolak. Jika pertanyaan yang relevan salah dikenali, sertakan konteks percobaan atau tujuan belajarnya.
 - Groq menerima instruksi tetap dan satu pesan saat ini. Backend tidak menyertakan profil, token, riwayat chat atau isi database. Hindari menulis informasi pribadi dalam pesan.
 - Pesan terdiri dari 1–500 karakter. Batas Groq per proses server adalah 5 permintaan per akun dan 30 secara keseluruhan dalam 60 detik. Jika menerima `429`, tunggu satu menit.
 - Untuk mengaktifkan AI, isi `GROQ_API_KEY` di `.env` lalu mulai ulang server. Jika Groq belum dikonfigurasi atau sedang bermasalah, permintaan yang memerlukan Groq dapat menghasilkan `503`.
